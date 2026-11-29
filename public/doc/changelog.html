@@ -16,6 +16,14 @@
     <div class="subtitle">Changes to asn1click: web tools, API and MCP</div>
     <nav class="nav"><a href="/doc/">Overview</a> <a href="/doc/web-tools.html">Web tools</a> <a href="/doc/messages.html">Building messages</a> <a href="/doc/mcp.html">AI assistants (MCP)</a> <a href="/doc/api.html">API reference</a> <a href="/doc/faq.html">FAQ</a> <a href="/doc/changelog.html" class="active">What's new</a></nav>
 
+    <h2 id="next-release">Next release</h2>
+
+    <ul>
+        <li><strong>Ask mode (beta):</strong> an AI chat specialised in ASN.1 and V2X, built into the web tools. Results open as tabs next to the conversation, the workspace can be attached as context, a format selector keeps every generated message in JSON, XML or UPER, and follow-up suggestions are one click away. Try it without an account. What you type goes to an AI provider: don't use it for confidential data.</li>
+        <li><strong>New addresses:</strong> the web tools and these docs are at <a href="https://tools.asn1click.com/">tools.asn1click.com</a>, the API at <code>https://api.asn1click.com</code> (paths without <code>/api</code>, e.g. <code>/convert</code>), and the MCP server at <code>https://mcp.asn1click.com/mcp</code>. v2x.tools redirects to the new addresses. <strong>If you use the MCP, update the URL in your client.</strong></li>
+        <li>The old chat at asn1click.com/asn1click/mcp now redirects to <a href="https://tools.asn1click.com/">the web tools</a>.</li>
+    </ul>
+
     <h2 id="2026-11-24">2026-11-24</h2>
 
     <div class="note"><strong>Breaking change for JSON and XML users.</strong> JER and XER now follow the standards (X.697 / X.693). JSON or XML produced before this date may no longer be accepted. See the list below and re-export your samples.</div>
@@ -58,7 +66,7 @@
             <ul>
                 <li>DEFAULT fields now carry their presence bit (X.691). Messages with DEFAULT fields, such as DENM 2.2, used to decode wrongly from that field on.</li>
                 <li>NULL, IA5String/NumericString names (MAPEM/SPATEM), extensible BIT STRINGs (CPM/DENM) and several length rules are now encoded correctly.</li>
-                <li>If you stored UPER payloads produced by v2x.tools before this date for those messages, re-encode them.</li>
+                <li>If you stored UPER payloads produced by the web tools before this date for those messages, re-encode them.</li>
             </ul>
         </li>
         <li><strong>New modules:</strong> CDD 4.3 (TS 102 894-2 v2.4.1), DENM 2.3.1 (TS 103 831; now the default for auto-detected DENMs), VAM 2.3.1 (TS 103 300-3).</li>

@@ -2,6 +2,13 @@
 
 <!-- Source of public/doc/changelog.html (regenerate with doc-src/md2doc.py). Newest first. -->
 
+<!-- TODO at release: replace "Next release" with the release date, then regenerate. -->
+## Next release
+
+- **Ask mode (beta):** an AI chat specialised in ASN.1 and V2X, built into the web tools. Results open as tabs next to the conversation, the workspace can be attached as context, a format selector keeps every generated message in JSON, XML or UPER, and follow-up suggestions are one click away. Try it without an account. What you type goes to an AI provider: don't use it for confidential data.
+- **New addresses:** the web tools and these docs are at [tools.asn1click.com](https://tools.asn1click.com/), the API at `https://api.asn1click.com` (paths without `/api`, e.g. `/convert`), and the MCP server at `https://mcp.asn1click.com/mcp`. v2x.tools redirects to the new addresses. **If you use the MCP, update the URL in your client.**
+- The old chat at asn1click.com/asn1click/mcp now redirects to [the web tools](https://tools.asn1click.com/).
+
 ## 2026-11-24
 
 > **Breaking change for JSON and XML users.** JER and XER now follow the standards (X.697 / X.693).
@@ -33,7 +40,7 @@
 - **Encoding fixes** found by checking every type against an independent implementation (asn1tools):
   - DEFAULT fields now carry their presence bit (X.691). Messages with DEFAULT fields, such as DENM 2.2, used to decode wrongly from that field on.
   - NULL, IA5String/NumericString names (MAPEM/SPATEM), extensible BIT STRINGs (CPM/DENM) and several length rules are now encoded correctly.
-  - If you stored UPER payloads produced by v2x.tools before this date for those messages, re-encode them.
+  - If you stored UPER payloads produced by the web tools before this date for those messages, re-encode them.
 - **New modules:** CDD 4.3 (TS 102 894-2 v2.4.1), DENM 2.3.1 (TS 103 831; now the default for auto-detected DENMs), VAM 2.3.1 (TS 103 300-3).
 - **asn1c / Vanetza compatibility mode** (`X-Compat: asn1c` in the API, `compat` in the MCP).
 - **Auto-detect defaults:** the public default for each message type is the newest version; responses say which one was used (`X-Resolved-Ref`, `X-Resolved-Message`, `X-Auto-Detected`).
