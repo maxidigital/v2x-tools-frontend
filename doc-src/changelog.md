@@ -2,8 +2,7 @@
 
 <!-- Source of public/doc/changelog.html (regenerate with doc-src/md2doc.py). Newest first. -->
 
-<!-- TODO at release: replace "Next release" with the release date, then regenerate. -->
-## Next release
+## 2026-11-29
 
 - **Ask mode (beta):** an AI chat specialised in ASN.1 and V2X, built into the web tools. Results open as tabs next to the conversation, the workspace can be attached as context, a format selector keeps every generated message in JSON, XML or UPER, and follow-up suggestions are one click away. Try it without an account. What you type goes to an AI provider: don't use it for confidential data.
 - **New addresses:** the web tools and these docs are at [tools.asn1click.com](https://tools.asn1click.com/), the API at `https://api.asn1click.com` (paths without `/api`, e.g. `/convert`), and the MCP server at `https://mcp.asn1click.com/mcp`. v2x.tools redirects to the new addresses. **If you use the MCP, update the URL in your client.**
