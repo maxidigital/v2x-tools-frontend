@@ -85,3 +85,12 @@ test('envelope: a failed read or read/modify open no tab', () => {
   const read = JSON.stringify({ message: '_cam_v2_3', ref: '_cam_v2_3:CAM', autoDetected: null, apl: ['speed=13.89 m/s'] });
   expect(tabFromToolResult({ name: 'read', args: {}, output: read, error: null })).toBeNull();
 });
+
+test('envelope: a failure with error first in key order opens no tab; a bare type is not auto-detected', () => {
+  const failed = JSON.stringify({ error: 'bad payload', message: '_cam_v2_3', ref: '_cam_v2_3:CAM', autoDetected: null, failurePath: 'header.stationId', failureBit: 19 });
+  expect(tabFromToolResult({ name: 'generate', args: { ref: 'CAM' }, output: failed, error: null })).toBeNull();
+  const ok = JSON.stringify({ message: '_cam_v2_3', ref: '_cam_v2_3:CAM', autoDetected: { defaultOf: 'CAM' }, to: 'UPER', data: 'uper:0202ab', apl: [] });
+  const tab = tabFromToolResult({ name: 'generate', args: { ref: 'CAM', create: 'minimal', to: 'UPER' }, output: ok, error: null });
+  expect(tab?.content).toBe('uper:0202ab');
+  expect(tab?.info?.autoDetected).toBe(false);
+});

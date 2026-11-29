@@ -96,7 +96,8 @@ function splitNote(output: string): { body: string; info?: ResolvedInfo } {
 
 /**
  * The JSON envelope every codec tool answers with since APL step 4:
- * {message, ref, autoDetected, to, data, apl, failurePath?, failureBit?, diagnose?} (+ valid, bytes for validate).
+ * {message, ref, autoDetected, to, data, apl} (+ valid, bytes for validate; + error, errors, failurePath, failureBit,
+ * diagnose on failure). autoDetected: {header, defaultOf} from the header, {defaultOf} for a bare type, null for an exact ref.
  * Only the fields the tabs use are typed. `data` is a string, so JSON.parse keeps big INTEGERs intact.
  */
 interface Envelope {
@@ -106,13 +107,19 @@ interface Envelope {
   to?: string | null;
   data?: string | null;
   failurePath?: string;
+  error?: string;
 }
 
+/**
+ * The envelope, or null for the pre-step-4 text output. Detected by its fields, not by key order: every envelope
+ * (also a failed one, which adds error/failurePath) carries autoDetected; a JER message (legacy generate) never does
+ * at its top level. The parse is only kept for envelopes, so legacy JER never goes through JSON.parse.
+ */
 function parseEnvelope(output: string): Envelope | null {
-  if (!output.trimStart().startsWith('{"message"')) return null;
+  if (!output.trimStart().startsWith('{') || !output.includes('"autoDetected"')) return null;
   try {
     const e = JSON.parse(output);
-    return e && typeof e === 'object' ? (e as Envelope) : null;
+    return e && typeof e === 'object' && !Array.isArray(e) && 'autoDetected' in e ? (e as Envelope) : null;
   } catch {
     return null;
   }
@@ -146,7 +153,7 @@ function rawTab(r: ToolResult): NewTab | null {
 
   const env = parseEnvelope(r.output);
   if (env) {
-    if (typeof env.data !== 'string' || env.failurePath) return null;   // a failed read: nothing to open
+    if (typeof env.data !== 'string' || env.error || env.failurePath) return null;   // a failure: nothing to open
     const info = envelopeInfo(env) ?? refInfo;
     switch (r.name) {
       case 'generate': {
