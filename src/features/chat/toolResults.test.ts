@@ -1,44 +1,7 @@
 import { expect, test } from 'vitest';
-import { tabFromToolResult } from './toolResults';
+import { tabFromToolResult, toolErrorText } from './toolResults';
 
-test('generate with a bare type: the default-version note becomes the tab info, not content', () => {
-  const tab = tabFromToolResult({
-    name: 'generate',
-    args: { ref: 'MAPEM', content: 'MINIMAL', comment: 'Minimal MAP' },
-    output: 'Generated as _mapem_v2, the default version of MAPEM\n\n{"map":{}}',
-    error: null,
-  });
-  expect(tab?.content.startsWith('{')).toBe(true);
-  expect(tab?.info?.resolvedRef).toBe('_mapem_v2');
-  expect(tab?.originalInput).toBe('# Minimal MAP\n# generate ref=MAPEM format=JER content=MINIMAL');
-});
-
-test('validate keeps the message in its format, with the check on the Input', () => {
-  const tab = tabFromToolResult({
-    name: 'validate',
-    args: { ref: 'MAPEM', payload: '{"map":{}}', comment: 'Check the Barcelona MAP' },
-    output: 'Valid as _mapem_v2 (42 bytes in UPER)\n\n{"map":{}}',
-    error: null,
-  });
-  expect(tab?.format).toBe('JER');
-  expect(tab?.content.replace(/\s/g, '')).toBe('{"map":{}}');
-  expect(tab?.info?.resolvedRef).toBe('_mapem_v2');
-  expect(tab?.originalInput).toBe('# Check the Barcelona MAP\n# validate ref=MAPEM from=JER');
-});
-
-test('generate with set: the lines are on the Input, so the message can be changed later', () => {
-  const tab = tabFromToolResult({
-    name: 'generate',
-    args: { ref: 'CAM', set: ['header.stationId=1234', 'cam.camParameters.basicContainer.stationType=passengerCar'] },
-    output: '{"header":{}}',
-    error: null,
-  });
-  expect(tab?.originalInput).toBe(
-    '# generate ref=CAM format=JER content=MINIMAL\n# set header.stationId=1234\n# set cam.camParameters.basicContainer.stationType=passengerCar'
-  );
-});
-
-// Since APL step 4 the MCP answers with a JSON envelope.
+// The MCP answers with a JSON envelope (APL step 4).
 
 test('envelope: generate opens its data in `to`, with create and apl on the Input', () => {
   const tab = tabFromToolResult({
@@ -93,4 +56,16 @@ test('envelope: a failure with error first in key order opens no tab; a bare typ
   const tab = tabFromToolResult({ name: 'generate', args: { ref: 'CAM', create: 'minimal', to: 'UPER' }, output: ok, error: null });
   expect(tab?.content).toBe('uper:0202ab');
   expect(tab?.info?.autoDetected).toBe(false);
+});
+
+test('output that is not an envelope (a parameter error, plain text) opens no tab', () => {
+  expect(tabFromToolResult({ name: 'generate', args: {}, output: '{"error":"to is required"}', error: null })).toBeNull();
+  expect(tabFromToolResult({ name: 'convert', args: {}, output: '{"header":{}}', error: null })).toBeNull();
+});
+
+test('a failed envelope as a tool error becomes a readable line', () => {
+  const e = JSON.stringify({ error: 'Cannot decode UPER', message: '_cam_v2_3', autoDetected: null, failurePath: 'header.stationId', failureBit: 19 });
+  expect(toolErrorText(e)).toBe('Cannot decode UPER at header.stationId (bit 19)');
+  expect(toolErrorText(JSON.stringify({ error: 'APL errors', errors: [{ line: 1, message: 'unknown path foo' }] }))).toBe('APL errors\nunknown path foo');
+  expect(toolErrorText('timeout')).toBe('timeout');
 });

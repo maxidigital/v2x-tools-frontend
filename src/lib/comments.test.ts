@@ -15,7 +15,4 @@ test('a tab input: comment, operation, payload', () => {
   expect(withOrigin({ op: 'generate', ref: '_cam_v2', to: 'JER', create: 'FULL', compat: 'asn1c' }, '')).toBe(
     '# generate ref=_cam_v2 create=FULL to=JER compat=asn1c'
   );
-  expect(withOrigin({ op: 'generate', ref: '_cam_v2', to: 'JER', create: 'FULL', legacy: true }, '')).toBe(
-    '# generate ref=_cam_v2 format=JER content=FULL'
-  );
 });

@@ -4,7 +4,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { useConverterStore } from '@/stores/useConverterStore';
 import { useUiStore } from '@/stores/useUiStore';
 import { workspaceBlock, workspaceSummary } from './workspaceContext';
-import { tabFromToolResult, type ToolResult } from './toolResults';
+import { tabFromToolResult, toolErrorText, type ToolResult } from './toolResults';
 
 /** A tool the model called during an answer; tabId = the result tab it opened (if any). */
 export interface ToolCall {
@@ -206,7 +206,7 @@ export const useChatStore = create<ChatState>((set, get) => {
             patchLast((m) => {
               const tools = (m.tools ?? []).slice();
               const i = tools.findIndex((t) => t.name === r.name && !t.done);
-              const call: ToolCall = { name: r.name, done: true, error: r.error ?? undefined, tabId };
+              const call: ToolCall = { name: r.name, done: true, error: r.error ? toolErrorText(r.error) : undefined, tabId };
               if (i >= 0) tools[i] = call;
               else tools.push(call);
               return { ...m, tools };

@@ -23,8 +23,7 @@ export function stripComments(text: string): string {
   return text.includes('#') ? splitComments(text).body : text;
 }
 
-/** decode/encode: tools of the MCP before APL step 4 (still in chat results until it is deployed); now it's convert. */
-export type Op = 'decode' | 'encode' | 'convert' | 'generate' | 'validate';
+export type Op = 'convert' | 'generate' | 'validate';
 
 export interface Origin {
   op: Op;
@@ -35,8 +34,6 @@ export interface Origin {
   create?: string;
   /** generate: the APL commands it was given (shown so the message can be rebuilt or changed) */
   apl?: string[];
-  /** generate called with the pre-step-4 argument names (format, content, set): the line uses them too */
-  legacy?: boolean;
   compat?: Compat;
 }
 
@@ -45,14 +42,8 @@ export function originLine(o: Origin): string {
   const parts: string[] = [o.op];
   if (o.ref) parts.push(`ref=${o.ref}`);
   if (o.op === 'generate') {
-    const create = o.create ?? 'MINIMAL';   // the MCP's default
-    if (o.legacy) {
-      if (o.to) parts.push(`format=${o.to}`);
-      parts.push(`content=${create}`);
-    } else {
-      parts.push(`create=${create}`);
-      if (o.to) parts.push(`to=${o.to}`);
-    }
+    parts.push(`create=${o.create ?? 'MINIMAL'}`);   // the MCP's default
+    if (o.to) parts.push(`to=${o.to}`);
   } else {
     if (o.from) parts.push(`from=${o.from}`);
     if (o.to) parts.push(`to=${o.to}`);
@@ -63,8 +54,7 @@ export function originLine(o: Origin): string {
 
 /** A tab's Input: the comment lines (what for, then the operation), then the input payload if there is one. */
 export function withOrigin(origin: Origin, input: string, comment?: string): string {
-  const kw = origin.legacy ? 'set' : 'apl';
-  const lines = [comment?.trim(), originLine(origin), ...(origin.apl ?? []).map((l) => `${kw} ${l}`)]
+  const lines = [comment?.trim(), originLine(origin), ...(origin.apl ?? []).map((l) => `apl ${l}`)]
     .filter(Boolean)
     .map((l) => `# ${l!.replace(/\s*\n\s*/g, ' ')}`);
   const body = input.trim();
