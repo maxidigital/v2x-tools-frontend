@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { convert, HubError } from '@/services/hubClient';
 import { analytics, type ConversionMeta } from '@/services/analytics';
 import { hexByteLength } from '@/lib/formatDetect';
-import { convertOp, stripComments, withOrigin } from '@/lib/comments';
+import { stripComments, withOrigin } from '@/lib/comments';
 import { useConverterStore } from '@/stores/useConverterStore';
 import { askAi } from '@/features/chat/useChatStore';
 
@@ -45,7 +45,7 @@ export function useConvert() {
         ref: ref.trim() || undefined,
         compat,
       });
-      const origin = { op: convertOp(inputFormat, outputFormat), ref: ref.trim() || undefined, from: inputFormat, to: outputFormat, compat };
+      const origin = { op: 'convert' as const, ref: ref.trim() || undefined, from: inputFormat, to: outputFormat, compat };
       addTab({ format: outputFormat, content: result.text, originalInput: withOrigin(origin, typed), info: result.info });
       analytics.conversionSuccess({ ...meta, message: result.info.resolvedMessage });
     } catch (err) {

@@ -37,3 +37,51 @@ test('generate with set: the lines are on the Input, so the message can be chang
     '# generate ref=CAM format=JER content=MINIMAL\n# set header.stationId=1234\n# set cam.camParameters.basicContainer.stationType=passengerCar'
   );
 });
+
+// Since APL step 4 the MCP answers with a JSON envelope.
+
+test('envelope: generate opens its data in `to`, with create and apl on the Input', () => {
+  const tab = tabFromToolResult({
+    name: 'generate',
+    args: { ref: 'CAM', create: 'minimal', to: 'UPER', apl: ['speed=13.89 m/s'], comment: 'A CAM at 50 km/h' },
+    output: JSON.stringify({ message: '_cam_v2_3', ref: '_cam_v2_3:CAM', autoDetected: null, to: 'UPER', data: '0202ab', apl: ['speed=13.89 m/s'] }),
+    error: null,
+  });
+  expect(tab?.format).toBe('UPER');
+  expect(tab?.content).toBe('0202ab');
+  expect(tab?.info).toEqual({ resolvedRef: '_cam_v2_3:CAM', resolvedMessage: '_cam_v2_3', autoDetected: false });
+  expect(tab?.originalInput).toBe('# A CAM at 50 km/h\n# generate ref=CAM create=MINIMAL to=UPER\n# apl speed=13.89 m/s');
+});
+
+test('envelope: convert with auto-detect; big integers in data keep every digit', () => {
+  const data = '{"id":123456789012345678901234567890}';
+  const tab = tabFromToolResult({
+    name: 'convert',
+    args: { payload: '0202ab', from: 'UPER', to: 'JER' },
+    output: JSON.stringify({ message: '_cam_v2_3', ref: '_cam_v2_3:CAM', autoDetected: { header: '2:2', defaultOf: 'CAM' }, to: 'JER', data, apl: [] }),
+    error: null,
+  });
+  expect(tab?.format).toBe('JER');
+  expect(tab?.content.replace(/\s/g, '')).toBe(data);
+  expect(tab?.info?.autoDetected).toBe(true);
+  expect(tab?.originalInput).toBe('# convert from=UPER to=JER\n0202ab');
+});
+
+test('envelope: validate keeps the message in its format', () => {
+  const tab = tabFromToolResult({
+    name: 'validate',
+    args: { payload: '{"map":{}}', from: 'JER', ref: 'MAPEM' },
+    output: JSON.stringify({ message: '_mapem_v2', ref: '_mapem_v2:MAPEM', autoDetected: null, to: 'UPER', data: '{"map":{}}', apl: [], valid: true, bytes: 42 }),
+    error: null,
+  });
+  expect(tab?.format).toBe('JER');
+  expect(tab?.content.replace(/\s/g, '')).toBe('{"map":{}}');
+  expect(tab?.info?.resolvedRef).toBe('_mapem_v2:MAPEM');
+});
+
+test('envelope: a failed read or read/modify open no tab', () => {
+  const failed = JSON.stringify({ message: '_cam_v2_3', ref: '_cam_v2_3:CAM', autoDetected: null, to: 'JER', data: null, apl: [], failurePath: 'cam.header.stationId', failureBit: 16 });
+  expect(tabFromToolResult({ name: 'convert', args: { from: 'UPER', to: 'JER' }, output: failed, error: null })).toBeNull();
+  const read = JSON.stringify({ message: '_cam_v2_3', ref: '_cam_v2_3:CAM', autoDetected: null, apl: ['speed=13.89 m/s'] });
+  expect(tabFromToolResult({ name: 'read', args: {}, output: read, error: null })).toBeNull();
+});

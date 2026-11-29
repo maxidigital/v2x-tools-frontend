@@ -23,6 +23,7 @@ export function stripComments(text: string): string {
   return text.includes('#') ? splitComments(text).body : text;
 }
 
+/** decode/encode: tools of the MCP before APL step 4 (still in chat results until it is deployed); now it's convert. */
 export type Op = 'decode' | 'encode' | 'convert' | 'generate' | 'validate';
 
 export interface Origin {
@@ -31,27 +32,27 @@ export interface Origin {
   from?: Format;
   to?: Format;
   /** generate: MINIMAL | RANDOM | FULL */
-  content?: string;
-  /** generate: the path=value lines it was given (shown so the message can be rebuilt or changed) */
-  set?: string[];
+  create?: string;
+  /** generate: the APL commands it was given (shown so the message can be rebuilt or changed) */
+  apl?: string[];
+  /** generate called with the pre-step-4 argument names (format, content, set): the line uses them too */
+  legacy?: boolean;
   compat?: Compat;
 }
 
-const BINARY: Format[] = ['UPER', 'WER'];
-
-/** The operation of a conversion, named like the MCP tools: binary → text is decode, text → binary encode. */
-export function convertOp(from: Format, to: Format): Op {
-  const b = (f: Format) => BINARY.includes(f);
-  return b(from) && !b(to) ? 'decode' : !b(from) && b(to) ? 'encode' : 'convert';
-}
-
-/** One line in the MCP tools' terms: `decode ref=_cam_v2 from=UPER to=JER`. */
+/** One line in the MCP tools' terms: `convert ref=_cam_v2 from=UPER to=JER`, `generate ref=CAM create=MINIMAL to=JER`. */
 export function originLine(o: Origin): string {
   const parts: string[] = [o.op];
   if (o.ref) parts.push(`ref=${o.ref}`);
   if (o.op === 'generate') {
-    if (o.to) parts.push(`format=${o.to}`);
-    parts.push(`content=${o.content ?? 'MINIMAL'}`);   // the MCP's default
+    const create = o.create ?? 'MINIMAL';   // the MCP's default
+    if (o.legacy) {
+      if (o.to) parts.push(`format=${o.to}`);
+      parts.push(`content=${create}`);
+    } else {
+      parts.push(`create=${create}`);
+      if (o.to) parts.push(`to=${o.to}`);
+    }
   } else {
     if (o.from) parts.push(`from=${o.from}`);
     if (o.to) parts.push(`to=${o.to}`);
@@ -62,7 +63,8 @@ export function originLine(o: Origin): string {
 
 /** A tab's Input: the comment lines (what for, then the operation), then the input payload if there is one. */
 export function withOrigin(origin: Origin, input: string, comment?: string): string {
-  const lines = [comment?.trim(), originLine(origin), ...(origin.set ?? []).map((l) => `set ${l}`)]
+  const kw = origin.legacy ? 'set' : 'apl';
+  const lines = [comment?.trim(), originLine(origin), ...(origin.apl ?? []).map((l) => `${kw} ${l}`)]
     .filter(Boolean)
     .map((l) => `# ${l!.replace(/\s*\n\s*/g, ' ')}`);
   const body = input.trim();

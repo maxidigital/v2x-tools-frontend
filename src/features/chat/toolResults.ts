@@ -1,5 +1,5 @@
 import { FORMATS, type Format, type ResolvedInfo, type ResultTab } from '@/types';
-import { withOrigin, type Op } from '@/lib/comments';
+import { withOrigin, type Op, type Origin } from '@/lib/comments';
 
 /** A finished MCP tool call, as the chat backend streams it ({"type":"tool_result",...}). */
 export interface ToolResult {
@@ -94,10 +94,44 @@ function splitNote(output: string): { body: string; info?: ResolvedInfo } {
   return { body: output.slice(m[0].length), info };
 }
 
+/**
+ * The JSON envelope every codec tool answers with since APL step 4:
+ * {message, ref, autoDetected, to, data, apl, failurePath?, failureBit?, diagnose?} (+ valid, bytes for validate).
+ * Only the fields the tabs use are typed. `data` is a string, so JSON.parse keeps big INTEGERs intact.
+ */
+interface Envelope {
+  message?: string | null;
+  ref?: string | null;
+  autoDetected?: { header?: string; defaultOf?: string } | null;
+  to?: string | null;
+  data?: string | null;
+  failurePath?: string;
+}
+
+function parseEnvelope(output: string): Envelope | null {
+  if (!output.trimStart().startsWith('{"message"')) return null;
+  try {
+    const e = JSON.parse(output);
+    return e && typeof e === 'object' ? (e as Envelope) : null;
+  } catch {
+    return null;
+  }
+}
+
+function envelopeInfo(e: Envelope): ResolvedInfo | undefined {
+  const ref = e.ref ?? e.message ?? undefined;
+  if (!ref) return undefined;
+  return { resolvedRef: ref, resolvedMessage: e.message ?? undefined, autoDetected: !!e.autoDetected?.header };
+}
+
 /** The result tab a codec tool call opens in the right panel, or null for tools that don't produce a payload. */
 export function tabFromToolResult(r: ToolResult): NewTab | null {
   const tab = rawTab(r);
   return tab ? { ...tab, content: shape(tab.format, tab.content) } : null;
+}
+
+function strList(v: unknown): string[] | undefined {
+  return Array.isArray(v) ? v.filter((l): l is string => typeof l === 'string') : undefined;
 }
 
 function rawTab(r: ToolResult): NewTab | null {
@@ -106,26 +140,49 @@ function rawTab(r: ToolResult): NewTab | null {
   const ref = str(a.ref).trim();
   const comment = str(a.comment).trim() || undefined;
   const compat = a.compat === 'asn1c' ? ('asn1c' as const) : undefined;
-  const input = (op: Op, from: Format | undefined, to: Format | undefined, payload = str(a.payload)) =>
-    withOrigin({ op, ref: ref || undefined, from, to, content: typeof a.content === 'string' ? a.content.toUpperCase() : undefined,
-        set: Array.isArray(a.set) ? a.set.filter((l): l is string => typeof l === 'string') : undefined, compat },
-      payload, comment);
   const refInfo: ResolvedInfo | undefined = ref ? { resolvedRef: ref, autoDetected: false } : undefined;
+  const origin = (op: Op, from: Format | undefined, to: Format | undefined, payload: string, extra: Partial<Origin> = {}) =>
+    withOrigin({ op, ref: ref || undefined, from, to, compat, ...extra }, payload, comment);
+
+  const env = parseEnvelope(r.output);
+  if (env) {
+    if (typeof env.data !== 'string' || env.failurePath) return null;   // a failed read: nothing to open
+    const info = envelopeInfo(env) ?? refInfo;
+    switch (r.name) {
+      case 'generate': {
+        const to = fmt(env.to ?? a.to, 'JER');
+        const create = str(a.create).trim().toUpperCase() || undefined;
+        return { format: to, content: env.data, originalInput: origin('generate', undefined, to, '', { create, apl: strList(a.apl) }), info };
+      }
+      case 'convert': {
+        const to = fmt(env.to ?? a.to, 'JER');
+        return { format: to, content: env.data, originalInput: origin('convert', fmt(a.from, 'UPER'), to, str(a.payload)), info };
+      }
+      case 'validate': {
+        const from = fmt(a.from, 'JER');
+        return { format: from, content: env.data, originalInput: origin('validate', from, undefined, ''), info };
+      }
+      default:
+        return null;   // read, modify, diagnose…: no tab (the chat doesn't offer read/modify for now)
+    }
+  }
+
+  // Before APL step 4: text with a note line on top.
   switch (r.name) {
     case 'decode': {
       const { body, info } = splitNote(r.output);
       const to = fmt(a.to, 'JER');
-      return { format: to, content: body, originalInput: input('decode', fmt(a.from, 'UPER'), to), info: info ?? refInfo };
+      return { format: to, content: body, originalInput: origin('decode', fmt(a.from, 'UPER'), to, str(a.payload)), info: info ?? refInfo };
     }
     case 'convert': {
       const { body, info } = splitNote(r.output);
       const to = fmt(a.to, 'JER');
-      return { format: to, content: body, originalInput: input('convert', fmt(a.from, 'UPER'), to), info: info ?? refInfo };
+      return { format: to, content: body, originalInput: origin('convert', fmt(a.from, 'UPER'), to, str(a.payload)), info: info ?? refInfo };
     }
     case 'encode': {
       const { body, info } = splitDefaultNote(r.output);
       const to = fmt(a.to, 'UPER');
-      return { format: to, content: body, originalInput: input('encode', fmt(a.from, 'JER'), to), info: info ?? refInfo };
+      return { format: to, content: body, originalInput: origin('encode', fmt(a.from, 'JER'), to, str(a.payload)), info: info ?? refInfo };
     }
     case 'validate': {
       const m = VALID_NOTE.exec(r.output);
@@ -134,16 +191,18 @@ function rawTab(r: ToolResult): NewTab | null {
       return {
         format: from,
         content: r.output.slice(m[0].length),
-        originalInput: input('validate', from, undefined, ''),
+        originalInput: origin('validate', from, undefined, ''),
         info: { resolvedRef: m[1], autoDetected: false },
       };
     }
     case 'generate': {
       const { body, info } = splitDefaultNote(r.output);
+      const to = fmt(a.format, 'JER');
+      const create = typeof a.content === 'string' ? a.content.toUpperCase() : undefined;
       return {
-        format: fmt(a.format, 'JER'),
+        format: to,
         content: body,
-        originalInput: input('generate', undefined, fmt(a.format, 'JER'), ''),
+        originalInput: origin('generate', undefined, to, '', { create, apl: strList(a.set), legacy: true }),
         info: info ?? refInfo,
       };
     }
