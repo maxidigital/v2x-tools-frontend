@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import {
@@ -11,7 +11,7 @@ import {
 import { useConverterStore } from '@/stores/useConverterStore';
 import type { ResultTab } from '@/types';
 
-function TabButton({ tab, active }: { tab: ResultTab; active: boolean }) {
+function TabButton({ tab, active, isNew }: { tab: ResultTab; active: boolean; isNew: boolean }) {
   const { setActiveTab, closeTab, closeOthers, closeAll, renameTab } = useConverterStore();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -36,7 +36,8 @@ function TabButton({ tab, active }: { tab: ResultTab; active: boolean }) {
             setEditing(true);
           }}
           className={cn(
-            'group flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-1.5 text-xs transition-colors',
+            'group flex shrink-0 cursor-pointer items-center gap-1.5 rounded-t border-b-2 px-3 py-1.5 text-xs transition-colors',
+            isNew && 'tab-flash',
             active
               ? 'border-primary text-foreground'
               : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -90,10 +91,14 @@ function TabButton({ tab, active }: { tab: ResultTab; active: boolean }) {
 
 export function ResultTabs() {
   const { tabs, activeTabId } = useConverterStore();
+  // Tabs already there when the strip mounts (restored after a reload) don't blink; only ones created later do.
+  const initial = useRef<Set<string> | null>(null);
+  if (initial.current === null) initial.current = new Set(tabs.map((t) => t.id));
+  const restored = initial.current;
   return (
     <div className="flex h-full items-end gap-0.5 overflow-x-auto px-2">
       {tabs.map((t) => (
-        <TabButton key={t.id} tab={t} active={t.id === activeTabId} />
+        <TabButton key={t.id} tab={t} active={t.id === activeTabId} isNew={!restored.has(t.id)} />
       ))}
     </div>
   );

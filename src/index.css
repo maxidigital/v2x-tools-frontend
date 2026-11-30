@@ -67,3 +67,15 @@
   }
 }
 
+
+/* A result tab that was just created blinks white twice, so it's clear which one is new. */
+@keyframes tab-flash {
+  0%, 50%, 100% { background-color: transparent; }
+  20%, 30%, 70%, 80% { background-color: rgb(255 255 255); color: rgb(15 23 42); }
+}
+.tab-flash {
+  animation: tab-flash 1.2s ease-in-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-flash { animation: none; }
+}
