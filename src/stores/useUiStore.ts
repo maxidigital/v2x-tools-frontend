@@ -22,7 +22,7 @@ function joinedBefore(): boolean {
 }
 
 export const useUiStore = create<UiState>((set) => ({
-  inputMode: 'paste',
+  inputMode: 'ask', // first thing a visitor sees: the chat
   setInputMode: (inputMode) => set({ inputMode }),
   welcomeOpen: false,
   setWelcomeOpen: (welcomeOpen) => set({ welcomeOpen }),
