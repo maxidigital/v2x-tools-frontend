@@ -49,7 +49,7 @@ export function ConverterWorkspace() {
         </div>
       );
     return (
-      <div className="min-h-0 flex-1 bg-card">
+      <div className="min-h-0 flex-1 bg-chat">
         <Suspense fallback={<PanelFallback />}>
           <ChatPanel />
         </Suspense>
@@ -60,7 +60,7 @@ export function ConverterWorkspace() {
   // Ask: the chat takes the whole width until a tool produces a result; then the results open beside it.
   if (inputMode === 'ask' && (!hasTabs || outputHidden)) {
     return (
-      <div className="min-h-0 flex-1 bg-card">
+      <div className="min-h-0 flex-1 bg-chat">
         <Suspense fallback={<PanelFallback />}>
           <ChatPanel />
         </Suspense>
@@ -75,7 +75,7 @@ export function ConverterWorkspace() {
       autoSaveId={`v2x-workspace-${inputMode === 'ask' ? 'ask-' : ''}${direction}`}
       className="min-h-0 flex-1 bg-background"
     >
-      <Panel defaultSize={inputMode === 'ask' ? 55 : 50} minSize={28} className="flex flex-col bg-card">
+      <Panel defaultSize={inputMode === 'ask' ? 55 : 50} minSize={28} className={`flex flex-col ${inputMode === 'ask' ? 'bg-chat' : 'bg-card'}`}>
         {inputMode === 'ask' ? (
           <Suspense fallback={<PanelFallback />}>
             <ChatPanel />

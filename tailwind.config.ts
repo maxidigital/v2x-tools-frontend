@@ -38,6 +38,8 @@ const config: Config = {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))',
         },
+        /** Ask mode's chat: a step lighter than the cards in dark mode. */
+        chat: 'hsl(var(--chat))',
         success: 'hsl(var(--success))',
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',

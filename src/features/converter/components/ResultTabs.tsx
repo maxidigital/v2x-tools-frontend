@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import {
@@ -11,8 +11,17 @@ import {
 import { useConverterStore } from '@/stores/useConverterStore';
 import type { ResultTab } from '@/types';
 
-function TabButton({ tab, active, isNew }: { tab: ResultTab; active: boolean; isNew: boolean }) {
+function TabButton({ tab, active }: { tab: ResultTab; active: boolean }) {
   const { setActiveTab, closeTab, closeOthers, closeAll, renameTab } = useConverterStore();
+  // Blinks if it was just added (also the first tab, whose strip mounts with it); restored tabs don't.
+  const [isNew] = useState(() => {
+    const last = useConverterStore.getState().lastAdded;
+    return last?.id === tab.id && Date.now() - last.at < 1500;
+  });
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [active]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
 
@@ -28,6 +37,7 @@ function TabButton({ tab, active, isNew }: { tab: ResultTab; active: boolean; is
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div
+          ref={ref}
           role="tab"
           aria-selected={active}
           onClick={() => setActiveTab(tab.id)}
@@ -91,14 +101,24 @@ function TabButton({ tab, active, isNew }: { tab: ResultTab; active: boolean; is
 
 export function ResultTabs() {
   const { tabs, activeTabId } = useConverterStore();
-  // Tabs already there when the strip mounts (restored after a reload) don't blink; only ones created later do.
-  const initial = useRef<Set<string> | null>(null);
-  if (initial.current === null) initial.current = new Set(tabs.map((t) => t.id));
-  const restored = initial.current;
+  const strip = useRef<HTMLDivElement>(null);
+  // No visible scrollbar (it took the tabs' height): the mouse wheel scrolls the strip sideways, and the active tab
+  // is scrolled into view.
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || el.scrollWidth <= el.clientWidth) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
   return (
-    <div className="flex h-full items-end gap-0.5 overflow-x-auto px-2">
+    <div ref={strip} className="no-scrollbar flex h-full items-end gap-0.5 overflow-x-auto overflow-y-hidden px-2">
       {tabs.map((t) => (
-        <TabButton key={t.id} tab={t} active={t.id === activeTabId} isNew={!restored.has(t.id)} />
+        <TabButton key={t.id} tab={t} active={t.id === activeTabId} />
       ))}
     </div>
   );

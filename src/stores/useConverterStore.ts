@@ -25,6 +25,8 @@ interface ConverterState {
   tabs: ResultTab[];
   activeTabId: string | null;
   tabCounter: number;
+  /** The tab added last and when (ms): it blinks if its button mounts right after. Not set for restored tabs. */
+  lastAdded: { id: string; at: number } | null;
 
   setPayload: (v: string) => void;
   setInputFormat: (f: Format) => void;
@@ -52,6 +54,7 @@ export const useConverterStore = create<ConverterState>((set) => ({
   tabs: [],
   activeTabId: null,
   tabCounter: 0,
+  lastAdded: null,
 
   setPayload: (payload) => set({ payload }),
   setInputFormat: (inputFormat) => set({ inputFormat }),
@@ -76,7 +79,7 @@ export const useConverterStore = create<ConverterState>((set) => ({
         timestamp: now(),
       };
       // newest on the left (matches legacy behavior)
-      return { tabs: [newTab, ...s.tabs], activeTabId: newTab.id, tabCounter: number };
+      return { tabs: [newTab, ...s.tabs], activeTabId: newTab.id, tabCounter: number, lastAdded: { id: newTab.id, at: Date.now() } };
     }),
 
   closeTab: (id) =>

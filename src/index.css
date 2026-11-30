@@ -9,6 +9,7 @@
     --foreground: 226 22% 11%;
     --card: 0 0% 100%;
     --card-foreground: 226 22% 11%;
+    --chat: 0 0% 100%;
     --popover: 0 0% 100%;
     --popover-foreground: 226 22% 11%;
     --primary: 217 91% 60%;
@@ -33,6 +34,7 @@
     --foreground: 214 32% 91%;
     --card: 224 26% 11%;
     --card-foreground: 214 32% 91%;
+    --chat: 223 22% 15%;
     --popover: 224 26% 11%;
     --popover-foreground: 214 32% 91%;
     --primary: 217 91% 60%;
@@ -68,14 +70,27 @@
 }
 
 
-/* A result tab that was just created blinks white twice, so it's clear which one is new. */
+/* A result tab that was just created blinks white twice (3 s), so it's clear which one is new. */
 @keyframes tab-flash {
   0%, 50%, 100% { background-color: transparent; }
-  20%, 30%, 70%, 80% { background-color: rgb(255 255 255); color: rgb(15 23 42); }
+  15%, 35%, 65%, 85% { background-color: rgb(255 255 255); color: rgb(15 23 42); }
 }
 .tab-flash {
-  animation: tab-flash 1.2s ease-in-out 1;
+  animation: tab-flash 3s ease-in-out 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .tab-flash { animation: none; }
 }
+
+/* Scrollbars in the theme's colours (the browser default is a light grey bar that clashes in dark mode). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 4px; }
+*::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
+*::-webkit-scrollbar-corner { background: transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
