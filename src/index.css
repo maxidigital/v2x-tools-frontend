@@ -92,5 +92,5 @@
 *::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
 *::-webkit-scrollbar-corner { background: transparent; }
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
+/* The result tabs' strip: a 4px bar, so it fits under the tabs without squashing them. */
+.tab-scrollbar::-webkit-scrollbar { height: 4px; }

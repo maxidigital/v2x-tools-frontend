@@ -102,8 +102,8 @@ function TabButton({ tab, active }: { tab: ResultTab; active: boolean }) {
 export function ResultTabs() {
   const { tabs, activeTabId } = useConverterStore();
   const strip = useRef<HTMLDivElement>(null);
-  // No visible scrollbar (it took the tabs' height): the mouse wheel scrolls the strip sideways, and the active tab
-  // is scrolled into view.
+  // A thin scrollbar (4px, it fits under the tabs without squashing them); the mouse wheel also scrolls the strip
+  // sideways, and the active tab is scrolled into view.
   useEffect(() => {
     const el = strip.current;
     if (!el) return;
@@ -116,7 +116,7 @@ export function ResultTabs() {
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
   return (
-    <div ref={strip} className="no-scrollbar flex h-full items-end gap-0.5 overflow-x-auto overflow-y-hidden px-2">
+    <div ref={strip} className="tab-scrollbar flex h-full items-end gap-0.5 overflow-x-auto overflow-y-hidden px-2">
       {tabs.map((t) => (
         <TabButton key={t.id} tab={t} active={t.id === activeTabId} />
       ))}
