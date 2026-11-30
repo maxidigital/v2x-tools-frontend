@@ -59,6 +59,3 @@ No. Lengths of 16K or more (X.691 fragmentation) are not supported: such values 
 
 ### Why can't I set a physical unit on some fields?
 Physical units in `set` (`41.3875 degree`) work only where the schema declares a unit (`@unit`). Some types don't (e.g. `HeadingValue` in CDD 4.3); use the raw integer there. Syntax: [Generate and set](https://tools.asn1click.com/doc/messages.html#set).
-
-### Do the public modules compile unchanged in other ASN.1 tools?
-Not all of them. They contain small extensions of ours (for example named values in the ITS PDU header), so some stored modules don't compile unchanged in other ASN.1 tools. Clean copies are planned.

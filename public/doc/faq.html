@@ -38,7 +38,6 @@
         <a href="#can-i-encode-values-of-16k-or-more">Can I encode values of 16K or more?</a>
         <a href="#which-asn-1-features-are-not-supported-in-uploaded-modules">Which ASN.1 features are not supported in uploaded modules?</a>
         <a href="#why-can-t-i-set-a-physical-unit-on-some-fields">Why can't I set a physical unit on some fields?</a>
-        <a href="#do-the-public-modules-compile-unchanged-in-other-asn-1-tools">Do the public modules compile unchanged in other ASN.1 tools?</a>
     </div>
 
     <h2 id="data-and-privacy">Data and privacy</h2>
@@ -114,10 +113,6 @@
     <h3 id="why-can-t-i-set-a-physical-unit-on-some-fields">Why can't I set a physical unit on some fields?</h3>
 
     <p>Physical units in <code>set</code> (<code>41.3875 degree</code>) work only where the schema declares a unit (<code>@unit</code>). Some types don't (e.g. <code>HeadingValue</code> in CDD 4.3); use the raw integer there. Syntax: <a href="/doc/messages.html#set">Generate and set</a>.</p>
-
-    <h3 id="do-the-public-modules-compile-unchanged-in-other-asn-1-tools">Do the public modules compile unchanged in other ASN.1 tools?</h3>
-
-    <p>Not all of them. They contain small extensions of ours (for example named values in the ITS PDU header), so some stored modules don't compile unchanged in other ASN.1 tools. Clean copies are planned.</p>
 
     <footer>
         asn1click — <a href="/">Web tools</a> · <a href="https://asn1click.com">asn1click.com</a> · a product of <a href="https://v2xnow.de">v2xnow.de</a> · Hosted in the EU.
