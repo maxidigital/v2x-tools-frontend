@@ -46,11 +46,12 @@ function TabButton({ tab, active }: { tab: ResultTab; active: boolean }) {
             setEditing(true);
           }}
           className={cn(
-            'group flex shrink-0 cursor-pointer items-center gap-1.5 rounded-t border-b-2 px-3 py-1.5 text-xs transition-colors',
+            // fixed height: the strip's scrollbar never squashes the tabs
+            'group flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border border-b-0 px-3 text-xs transition-colors',
             isNew && 'tab-flash',
             active
-              ? 'border-primary text-foreground'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
+              ? 'border-border bg-card text-foreground shadow-[inset_0_2px_0_hsl(var(--primary))]'
+              : 'border-border/60 bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground'
           )}
         >
           {editing ? (
@@ -116,7 +117,7 @@ export function ResultTabs() {
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
   return (
-    <div ref={strip} className="tab-scrollbar flex h-full items-end gap-0.5 overflow-x-auto overflow-y-hidden px-2">
+    <div ref={strip} className="tab-scrollbar flex h-full items-end gap-1 overflow-x-auto overflow-y-hidden px-2">
       {tabs.map((t) => (
         <TabButton key={t.id} tab={t} active={t.id === activeTabId} />
       ))}

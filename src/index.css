@@ -92,5 +92,8 @@
 *::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
 *::-webkit-scrollbar-corner { background: transparent; }
-/* The result tabs' strip: a 4px bar, so it fits under the tabs without squashing them. */
+/* The result tabs' strip: a 4px blue bar under the tabs (they have a fixed height, so it doesn't squash them). */
+.tab-scrollbar { scrollbar-color: hsl(var(--primary) / 0.6) transparent; }
 .tab-scrollbar::-webkit-scrollbar { height: 4px; }
+.tab-scrollbar::-webkit-scrollbar-thumb { background: hsl(var(--primary) / 0.6); }
+.tab-scrollbar::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
