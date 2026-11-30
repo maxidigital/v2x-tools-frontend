@@ -10,7 +10,7 @@ import { useConverterStore } from '@/stores/useConverterStore';
 import { useUiStore } from '@/stores/useUiStore';
 import { ChatMarkdown, splitSuggestions } from './ChatMarkdown';
 import { useChatStore, type ChatMessage } from './useChatStore';
-import { workspaceSummary } from './workspaceContext';
+import { inputResultSummary } from './inputResult';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { collapseResults } from './collapseResults';
 
@@ -172,12 +172,12 @@ function FormatSelect({ value, onChange }: { value: Format; onChange: (f: Format
 }
 
 function Composer({ big }: { big?: boolean }) {
-  const { draft, setDraft, send, stop, streaming, attachContext, setAttachContext, displayFormat, setDisplayFormat } =
+  const { draft, setDraft, send, stop, streaming, sendInputResult, setSendInputResult, displayFormat, setDisplayFormat } =
     useChatStore();
   // re-render when the input or the active result changes, so the chip stays current
   const payload = useConverterStore((s) => s.payload);
   const activeTabId = useConverterStore((s) => s.activeTabId);
-  const summary = workspaceSummary();
+  const summary = inputResultSummary();
   void payload;
   void activeTabId;
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -201,10 +201,10 @@ function Composer({ big }: { big?: boolean }) {
     <div className="w-full space-y-1.5">
       <div className="flex min-h-7 flex-wrap items-center gap-2 text-xs">
         {summary &&
-          (attachContext ? (
+          (sendInputResult ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-2 py-0.5 text-primary">
               Sending {summary} with this message
-              <button type="button" onClick={() => setAttachContext(false)} aria-label="Don't send them">
+              <button type="button" onClick={() => setSendInputResult(false)} aria-label="Don't send them">
                 <X className="h-3 w-3" />
               </button>
             </span>
@@ -212,7 +212,7 @@ function Composer({ big }: { big?: boolean }) {
             <button
               type="button"
               className="text-muted-foreground underline-offset-2 hover:underline"
-              onClick={() => setAttachContext(true)}
+              onClick={() => setSendInputResult(true)}
             >
               + Send {summary} with this message
             </button>

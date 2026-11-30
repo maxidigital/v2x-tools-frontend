@@ -14,7 +14,7 @@ function active() {
 }
 
 /** "the input (UPER, 45 bytes) and result #3 (JER)", or null when nothing is open. */
-export function workspaceSummary(): string | null {
+export function inputResultSummary(): string | null {
   const { payload, inputFormat } = useConverterStore.getState();
   const parts: string[] = [];
   const p = payload.trim();
@@ -28,8 +28,8 @@ export function workspaceSummary(): string | null {
   return parts.length ? parts.join(' and ') : null;
 }
 
-/** The [Workspace] block prepended to the user's message (see the chat backend's instructions). */
-export function workspaceBlock(): string | null {
+/** The [Input and result] block prepended to the user's message: what's in the input editor and the active result tab. */
+export function inputResultBlock(): string | null {
   const { payload, inputFormat, ref, compat } = useConverterStore.getState();
   const lines: string[] = [];
   const p = payload.trim();
@@ -46,5 +46,5 @@ export function workspaceBlock(): string | null {
       lines.push('Its input:', '```', clip(tab.originalInput.trim()), '```');
     lines.push('```', clip(tab.content), '```');
   }
-  return lines.length ? `[Workspace]\n${lines.join('\n')}\n[/Workspace]` : null;
+  return lines.length ? `[Input and result]\n${lines.join('\n')}\n[/Input and result]` : null;
 }

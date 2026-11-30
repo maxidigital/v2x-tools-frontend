@@ -3,7 +3,7 @@ import { FORMATS, type Format } from '@/types';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useConverterStore } from '@/stores/useConverterStore';
 import { useUiStore } from '@/stores/useUiStore';
-import { workspaceBlock, workspaceSummary } from './workspaceContext';
+import { inputResultBlock, inputResultSummary } from './inputResult';
 import { tabFromToolResult, toolErrorText, type ToolResult } from './toolResults';
 
 /** A tool the model called during an answer; tabId = the result tab it opened (if any). */
@@ -19,7 +19,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   /** What the user sees. */
   content: string;
-  /** What was sent to the model (content + [Workspace] block), user messages only. */
+  /** What was sent to the model (content + [Input and result] block), user messages only. */
   sent?: string;
   /** What was sent with it, if anything ("the input (UPER, 45 bytes) and result #3 (JER)"). */
   context?: string;
@@ -37,7 +37,7 @@ interface ChatState {
   /** The last answer was served as an anonymous visitor (free trial messages). */
   anonymous: boolean;
   /** Send the input and the open result along with the next message (off by default; one message only). */
-  attachContext: boolean;
+  sendInputResult: boolean;
   /** Text waiting in the input box (set by "Ask AI" entry points). */
   draft: string;
   /** The user hid the results panel in Ask mode. */
@@ -48,7 +48,7 @@ interface ChatState {
   displayFormat: Format;
 
   setDraft: (d: string) => void;
-  setAttachContext: (v: boolean) => void;
+  setSendInputResult: (v: boolean) => void;
   setOutputHidden: (v: boolean) => void;
   setMobileResults: (v: boolean) => void;
   setDisplayFormat: (f: Format) => void;
@@ -86,14 +86,14 @@ export const useChatStore = create<ChatState>((set, get) => {
     streaming: false,
     remaining: null,
     anonymous: false,
-    attachContext: false,
+    sendInputResult: false,
     draft: '',
     outputHidden: false,
     mobileResults: false,
     displayFormat: savedFormat(),
 
     setDraft: (draft) => set({ draft }),
-    setAttachContext: (attachContext) => set({ attachContext }),
+    setSendInputResult: (sendInputResult) => set({ sendInputResult }),
     setOutputHidden: (outputHidden) => set({ outputHidden }),
     setMobileResults: (mobileResults) => set({ mobileResults }),
     setDisplayFormat: (displayFormat) => {
@@ -107,7 +107,7 @@ export const useChatStore = create<ChatState>((set, get) => {
 
     reset: () => {
       controller?.abort();
-      set({ messages: [], streaming: false, draft: '', attachContext: false });
+      set({ messages: [], streaming: false, draft: '', sendInputResult: false });
     },
 
     stop: () => controller?.abort(),
@@ -117,17 +117,17 @@ export const useChatStore = create<ChatState>((set, get) => {
       if (!content || get().streaming) return;
       const token = useAuthStore.getState().token;
 
-      const block = get().attachContext ? workspaceBlock() : null;
+      const block = get().sendInputResult ? inputResultBlock() : null;
       const user: ChatMessage = {
         id: uid(),
         role: 'user',
         content,
         sent: block ? `${block}\n\n${content}` : content,
-        context: block ? (workspaceSummary() ?? undefined) : undefined,
+        context: block ? (inputResultSummary() ?? undefined) : undefined,
       };
       const assistant: ChatMessage = { id: uid(), role: 'assistant', content: '', tools: [] };
       const history = [...get().messages, user];
-      set({ messages: [...history, assistant], streaming: true, draft: '', outputHidden: false, attachContext: false });
+      set({ messages: [...history, assistant], streaming: true, draft: '', outputHidden: false, sendInputResult: false });
 
       controller = new AbortController();
       try {
@@ -232,7 +232,7 @@ export const useChatStore = create<ChatState>((set, get) => {
 export function askAi(question: string, { send = false }: { send?: boolean } = {}) {
   useUiStore.getState().setInputMode('ask');
   const chat = useChatStore.getState();
-  chat.setAttachContext(true);
+  chat.setSendInputResult(true);
   if (send) void chat.send(question);
   else chat.setDraft(question);
 }
@@ -244,10 +244,10 @@ const SNAPSHOT_KEY = 'v2x-chat-snapshot';
 
 export function snapshotChat() {
   try {
-    const { messages, attachContext, draft, outputHidden } = useChatStore.getState();
+    const { messages, sendInputResult, draft, outputHidden } = useChatStore.getState();
     if (!messages.length && !draft) return;
     const mode = useUiStore.getState().inputMode;
-    sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ messages, attachContext, draft, outputHidden, mode }));
+    sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ messages, sendInputResult, draft, outputHidden, mode }));
   } catch {
     // quota / unavailable: the conversation is just lost, as before
   }
@@ -261,7 +261,7 @@ export function snapshotChat() {
     const s = JSON.parse(raw) as Partial<ChatState> & { mode?: string };
     useChatStore.setState({
       messages: (s.messages ?? []).map((m) => ({ ...m, tools: m.tools?.map((t) => ({ ...t, done: true })) })),
-      attachContext: s.attachContext ?? false,
+      sendInputResult: s.sendInputResult ?? false,
       draft: s.draft ?? '',
       outputHidden: s.outputHidden ?? false,
       // a fresh quota applies once logged in; the next answer reports it
