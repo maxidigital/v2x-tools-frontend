@@ -45,9 +45,14 @@ export function OutputToolbar({ activeTab, fontSize }: OutputToolbarProps) {
   return (
     <div className="flex items-center gap-0.5">
       {!inAsk && (
-        <Button variant="ghost" size="sm" onClick={() => askAi('Explain this result: ')} title="Ask the AI about this result">
-          <Sparkles className="h-4 w-4" /> Ask AI
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" onClick={() => askAi('Explain this result: ')} aria-label="Ask the AI about this result">
+              <Sparkles className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Ask the AI about this result</TooltipContent>
+        </Tooltip>
       )}
       <Tooltip>
         <TooltipTrigger asChild>
