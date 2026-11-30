@@ -28,10 +28,16 @@ import type { MessageVersionRow } from '@/types';
 
 const PUBLIC = '__public__';
 
-/** "2:2" → "protocolVersion 2 · messageId 2". */
+/** The identity "1v2" = messageId 1, protocolVersion 2. */
+function parseIdentity(identity: string): [mid: number, pv: number] {
+  const [mid, pv] = identity.split('v').map(Number);
+  return [mid, pv];
+}
+
+/** "1v2" → "messageId 1 · protocolVersion 2". */
 function identityLabel(identity: string): string {
-  const [pv, mid] = identity.split(':');
-  return `protocolVersion ${pv} · messageId ${mid}`;
+  const [mid, pv] = parseIdentity(identity);
+  return `messageId ${mid} · protocolVersion ${pv}`;
 }
 
 const SHORT: Record<string, string> = { CollectivePerceptionMessage: 'CPM' };
@@ -42,11 +48,11 @@ function typeOf(row: MessageVersionRow): string {
   return roots.join(' / ');
 }
 
-/** By protocolVersion, then messageId (numeric). */
+/** By messageId, then protocolVersion. */
 function byIdentity(a: MessageVersionRow, b: MessageVersionRow): number {
-  const [pa, ma] = a.identity.split(':').map(Number);
-  const [pb, mb] = b.identity.split(':').map(Number);
-  return pa - pb || ma - mb;
+  const [ma, pa] = parseIdentity(a.identity);
+  const [mb, pb] = parseIdentity(b.identity);
+  return ma - mb || pa - pb;
 }
 
 /**

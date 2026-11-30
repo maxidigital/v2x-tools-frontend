@@ -25,7 +25,7 @@ export interface ConversionMeta {
   /** payload size in bytes (hex input) — null for XML/JSON. */
   bytes: number | null;
   compat?: string;
-  /** the saved message the hub used, e.g. "_cam_v2" (only on success). */
+  /** the saved message the hub used, e.g. "_Cam_v2" (only on success). */
   message?: string;
 }
 

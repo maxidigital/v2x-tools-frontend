@@ -37,7 +37,7 @@
         <li>Open the <a href="/">Web tools</a> and paste a UPER payload as hex (a leading <code>uper:</code> is fine).</li>
         <li>Pick the output format, for example <code>JER</code> (JSON), and press <strong>Convert</strong>.</li>
         <li>The result opens in a tab. Its label says which definition was used, e.g.
-            <em>auto-detected as _cam_v2_3</em>.</li>
+            <em>auto-detected as _Cam_v2_3</em>.</li>
     </ol>
     <p>The same from a terminal:</p>
     <pre><code>curl -X POST "https://api.asn1click.com/convert" \
@@ -55,7 +55,7 @@
             is an error in any format.</li>
         <li><strong>Which definition.</strong> UPER is not self-describing. For ETSI messages the version is read from
             the ITS PDU header (<code>protocolVersion</code> + <code>messageID</code>): this is <em>auto-detect</em>. You can
-            also name a definition: a message such as <code>_cam_v2_3</code>, or a raw type such as
+            also name a definition: a message such as <code>_Cam_v2_3</code>, or a raw type such as
             <code>_cam_v2_3:CAM</code>.</li>
         <li><strong>Encoding rules.</strong> The default is X.691 as written (like Objective Systems and asn1tools).
             The <em>asn1c / Vanetza</em> rules reproduce asn1c-based stacks, which differ in a few constraints.</li>

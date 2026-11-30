@@ -5,7 +5,7 @@ export interface ResultInfoProps {
 }
 
 /**
- * "Decoded as _denm_v2_3 (auto-detected) · asn1c rules": which definition the hub used. Matters after an
+ * "Decoded as _Denm_v2_3 (auto-detected) · asn1c rules": which definition the hub used. Matters after an
  * auto-detect, when several versions share one header identity (DENM 2.2 / 2.3.1, CAM v2 / 2.3.1).
  */
 export function ResolvedLabel({ info }: ResultInfoProps) {

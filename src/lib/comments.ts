@@ -5,7 +5,7 @@ import type { Compat, Format } from '@/types';
  * with `#`), so they are stripped before format detection and before sending. A result tab's Input starts with
  * them: what it was for (the AI's comment, if any) and the operation that produced it, e.g.
  *   # Minimal CAM without the low-frequency container
- *   # generate ref=_cam_v2 format=JER content=MINIMAL
+ *   # generate ref=_Cam_v2 format=JER content=MINIMAL
  */
 const COMMENT = /^[ \t]*#/;
 
@@ -37,7 +37,7 @@ export interface Origin {
   compat?: Compat;
 }
 
-/** One line in the MCP tools' terms: `convert ref=_cam_v2 from=UPER to=JER`, `generate ref=CAM create=MINIMAL to=JER`. */
+/** One line in the MCP tools' terms: `convert ref=_Cam_v2 from=UPER to=JER`, `generate ref=CAM create=MINIMAL to=JER`. */
 export function originLine(o: Origin): string {
   const parts: string[] = [o.op];
   if (o.ref) parts.push(`ref=${o.ref}`);

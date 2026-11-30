@@ -10,9 +10,9 @@ test('comment lines are not part of the payload', () => {
 });
 
 test('a tab input: comment, operation, payload', () => {
-  const o = { op: 'convert' as const, ref: '_cam_v2', from: 'UPER' as const, to: 'JER' as const };
-  expect(withOrigin(o, '0201', 'Decode the RSU CAM')).toBe('# Decode the RSU CAM\n# convert ref=_cam_v2 from=UPER to=JER\n0201');
-  expect(withOrigin({ op: 'generate', ref: '_cam_v2', to: 'JER', create: 'FULL', compat: 'asn1c' }, '')).toBe(
-    '# generate ref=_cam_v2 create=FULL to=JER compat=asn1c'
+  const o = { op: 'convert' as const, ref: '_Cam_v2', from: 'UPER' as const, to: 'JER' as const };
+  expect(withOrigin(o, '0201', 'Decode the RSU CAM')).toBe('# Decode the RSU CAM\n# convert ref=_Cam_v2 from=UPER to=JER\n0201');
+  expect(withOrigin({ op: 'generate', ref: '_Cam_v2', to: 'JER', create: 'FULL', compat: 'asn1c' }, '')).toBe(
+    '# generate ref=_Cam_v2 create=FULL to=JER compat=asn1c'
   );
 });

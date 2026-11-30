@@ -31,8 +31,11 @@
         <li><strong>Auto-detect</strong>: omit <code>X-Ref</code>. The ETSI ITS header (<code>protocolVersion</code> +
             <code>messageID</code>) picks the message: the public default (newest version), or your own default when
             signed in.</li>
-        <li><strong>Message</strong>: <code>X-Ref: _cam_v2_3</code>, a pre-configured message (header values set when
-            generating). See <a href="#discover">Discover</a>.</li>
+        <li><strong>Message type</strong>: <code>X-Ref: CAM</code> (a name without lowercase letters), the type's default
+            version, or your own choice when signed in. See <a href="#discover">Discover</a>.</li>
+        <li><strong>Message</strong>: <code>X-Ref: _Cam_v2_3</code>, a pre-configured message (header values set when
+            generating). System messages are named like their module, capitalised: <code>_Cam_v2_3</code> uses module
+            <code>_cam_v2_3</code>. Refs are case-sensitive.</li>
         <li><strong>Type</strong>: <code>X-Ref: _cam_v2_3:CAM</code> (<code>moduleId:Type</code>), a raw ASN.1 type, no
             header defaults.</li>
     </ul>
@@ -41,7 +44,7 @@
        encodes like asn1c-based stacks such as Vanetza.</p>
     <h3>Which definition was used</h3>
     <p>Responses carry <code>X-Resolved-Ref</code> (e.g. <code>_cam_v2_3:CAM</code>), <code>X-Resolved-Message</code>
-       (<code>_cam_v2_3</code>), <code>X-Auto-Detected</code> (<code>true</code>/<code>false</code>) and
+       (<code>_Cam_v2_3</code>), <code>X-Auto-Detected</code> (<code>true</code>/<code>false</code>) and
        <code>X-Compat</code>.</p>
 
     <h2 id="convert">Convert</h2>
@@ -62,7 +65,7 @@
 # → {"header":{"protocolVersion":2,"messageId":2,"stationId":1234},"cam":{...}}</code></pre>
     <h4>Encode JSON to UPER (explicit message)</h4>
     <pre><code>curl -X POST "https://api.asn1click.com/convert" \
-  -H "X-Ref: _cam_v2_3" -H "X-From: JER" -H "X-To: UPER" \
+  -H "X-Ref: _Cam_v2_3" -H "X-From: JER" -H "X-To: UPER" \
   --data @cam.json</code></pre>
 
     <h2 id="generate">Generate</h2>
@@ -78,7 +81,7 @@
     <div class="note">Since 2026-11-24 <code>content</code> replaces <code>size</code> and <code>minimal</code>; without it
         the sample is <code>MINIMAL</code> (it used to be a small random one).</div>
     <pre><code>curl -X POST "https://api.asn1click.com/generate" \
-  -H "X-Ref: _cam_v2_3" -H "Content-Type: application/json" \
+  -H "X-Ref: _Cam_v2_3" -H "Content-Type: application/json" \
   --data '{"format":"UPER","content":"RANDOM"}'</code></pre>
 
     <h2 id="diagnose">Diagnose</h2>
@@ -95,14 +98,22 @@
 #                "value":"2","type":"MessageId (0..255)"}, ...], "decoded":{...}}</code></pre>
 
     <h2 id="discover">Discover</h2>
+    <h3><span class="method get">GET</span> <span class="path">/message-types</span></h3>
+    <p>The message types (<code>CAM</code>, <code>DENM</code>…), each a valid <code>X-Ref</code>, with a one-line
+       summary and the version it resolves to: <code>default</code>, your own <code>userDefault</code> when signed in,
+       and <code>effective</code> (the one used).</p>
+    <pre><code>curl "https://api.asn1click.com/message-types"
+
+# → [{"name":"CAM","rootElement":"CAM","summary":"Cooperative Awareness Message: …",
+#     "default":"_Cam_v2_3","userDefault":null,"effective":"_Cam_v2_3"}, ...]</code></pre>
     <h3><span class="method get">GET</span> <span class="path">/messages</span></h3>
     <p>The pre-configured messages; each <code>name</code> is a valid <code>X-Ref</code>.</p>
     <pre><code>curl "https://api.asn1click.com/messages"
 
-# → [{"name":"_cam_v2","moduleAlias":"_cam_v2","rootElement":"CAM","description":"CAM v2",
-#     "options":{"fixups":[{"path":"header.protocolVersion","value":2},{"path":"header.messageID","value":2}]}}, ...]</code></pre>
+# → [{"name":"_Cam_v2","moduleAlias":"_cam_v2","rootElement":"CAM","description":"CAM v2",
+#     "v2x":{"protocolVersion":2,"messageId":2},"options":{"fixups":["header.protocolVersion=2","header.messageID=2"]}}, ...]</code></pre>
     <h3><span class="method get">GET</span> <span class="path">/messages/versions</span></h3>
-    <p>Per header identity (<code>protocolVersion:messageID</code>, e.g. <code>2:1</code> = DENM): the available
+    <p>Per header identity (<code>messageId</code> v <code>protocolVersion</code>, e.g. <code>1v2</code> = DENM, protocolVersion 2): the available
        versions, the public default and the one used for you (<code>effective</code>).</p>
     <h3><span class="method get">GET</span> <span class="path">/modules</span></h3>
     <p>The ASN.1 modules: <code>moduleId</code> (use it in <code>moduleId:Type</code> refs), <code>oid</code>,
