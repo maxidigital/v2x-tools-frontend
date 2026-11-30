@@ -21,7 +21,7 @@ export interface ChatMessage {
   content: string;
   /** What was sent to the model (content + [Workspace] block), user messages only. */
   sent?: string;
-  /** Short label of the workspace context that went with it ("Input · UPER · 45 bytes"). */
+  /** What was sent with it, if anything ("the input (UPER, 45 bytes) and result #3 (JER)"). */
   context?: string;
   tools?: ToolCall[];
   error?: string;
@@ -36,7 +36,7 @@ interface ChatState {
   remaining: number | null;
   /** The last answer was served as an anonymous visitor (free trial messages). */
   anonymous: boolean;
-  /** Send what's open in the workspace along with the next message. */
+  /** Send the input and the open result along with the next message (off by default; one message only). */
   attachContext: boolean;
   /** Text waiting in the input box (set by "Ask AI" entry points). */
   draft: string;
@@ -86,7 +86,7 @@ export const useChatStore = create<ChatState>((set, get) => {
     streaming: false,
     remaining: null,
     anonymous: false,
-    attachContext: true,
+    attachContext: false,
     draft: '',
     outputHidden: false,
     mobileResults: false,
@@ -107,7 +107,7 @@ export const useChatStore = create<ChatState>((set, get) => {
 
     reset: () => {
       controller?.abort();
-      set({ messages: [], streaming: false, draft: '' });
+      set({ messages: [], streaming: false, draft: '', attachContext: false });
     },
 
     stop: () => controller?.abort(),
@@ -127,7 +127,7 @@ export const useChatStore = create<ChatState>((set, get) => {
       };
       const assistant: ChatMessage = { id: uid(), role: 'assistant', content: '', tools: [] };
       const history = [...get().messages, user];
-      set({ messages: [...history, assistant], streaming: true, draft: '', outputHidden: false });
+      set({ messages: [...history, assistant], streaming: true, draft: '', outputHidden: false, attachContext: false });
 
       controller = new AbortController();
       try {
@@ -226,8 +226,8 @@ export const useChatStore = create<ChatState>((set, get) => {
 });
 
 /**
- * Entry point from the rest of the tool ("Ask AI" on an error or a result): switch to Ask with the workspace
- * attached and either send right away or leave the question in the box.
+ * Entry point from the rest of the tool ("Ask AI" on an error or a result): switch to Ask with the input and the
+ * open result included and either send right away or leave the question in the box.
  */
 export function askAi(question: string, { send = false }: { send?: boolean } = {}) {
   useUiStore.getState().setInputMode('ask');
@@ -261,7 +261,7 @@ export function snapshotChat() {
     const s = JSON.parse(raw) as Partial<ChatState> & { mode?: string };
     useChatStore.setState({
       messages: (s.messages ?? []).map((m) => ({ ...m, tools: m.tools?.map((t) => ({ ...t, done: true })) })),
-      attachContext: s.attachContext ?? true,
+      attachContext: s.attachContext ?? false,
       draft: s.draft ?? '',
       outputHidden: s.outputHidden ?? false,
       // a fresh quota applies once logged in; the next answer reports it

@@ -4,7 +4,7 @@
 
 ## 2026-11-29
 
-- **Ask mode (beta):** an AI chat specialised in ASN.1 and V2X, built into the web tools. Results open as tabs next to the conversation, the workspace can be attached as context, a format selector keeps every generated message in JSON, XML or UPER, and follow-up suggestions are one click away. Try it without an account. What you type goes to an AI provider: don't use it for confidential data.
+- **Ask mode (beta):** an AI chat specialised in ASN.1 and V2X, built into the web tools. Results open as tabs next to the conversation, you can send the input or the open result along with a question, a format selector keeps every generated message in JSON, XML or UPER, and follow-up suggestions are one click away. Try it without an account. What you type goes to an AI provider: don't use it for confidential data.
 - **New addresses:** the web tools and these docs are at [tools.asn1click.com](https://tools.asn1click.com/), the API at `https://api.asn1click.com` (paths without `/api`, e.g. `/convert`), and the MCP server at `https://mcp.asn1click.com/mcp`. v2x.tools redirects to the new addresses. **If you use the MCP, update the URL in your client.**
 - The old chat at asn1click.com/asn1click/mcp now redirects to [the web tools](https://tools.asn1click.com/).
 

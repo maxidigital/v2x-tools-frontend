@@ -63,7 +63,7 @@ function Message({ m, last, streaming }: { m: ChatMessage; last: boolean; stream
   if (m.role === 'user')
     return (
       <div className="flex flex-col items-end gap-1">
-        {m.context && <span className="text-[11px] text-muted-foreground">+ workspace: {m.context}</span>}
+        {m.context && <span className="text-[11px] text-muted-foreground">Sent with {m.context}</span>}
         <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-primary/10 px-4 py-2 text-sm">{m.content}</div>
       </div>
     );
@@ -174,7 +174,7 @@ function FormatSelect({ value, onChange }: { value: Format; onChange: (f: Format
 function Composer({ big }: { big?: boolean }) {
   const { draft, setDraft, send, stop, streaming, attachContext, setAttachContext, displayFormat, setDisplayFormat } =
     useChatStore();
-  // re-render when the workspace changes, so the context chip stays current
+  // re-render when the input or the active result changes, so the chip stays current
   const payload = useConverterStore((s) => s.payload);
   const activeTabId = useConverterStore((s) => s.activeTabId);
   const summary = workspaceSummary();
@@ -203,8 +203,8 @@ function Composer({ big }: { big?: boolean }) {
         {summary &&
           (attachContext ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-2 py-0.5 text-primary">
-              Workspace: {summary}
-              <button type="button" onClick={() => setAttachContext(false)} aria-label="Don't send the workspace">
+              Sending {summary} with this message
+              <button type="button" onClick={() => setAttachContext(false)} aria-label="Don't send them">
                 <X className="h-3 w-3" />
               </button>
             </span>
@@ -214,7 +214,7 @@ function Composer({ big }: { big?: boolean }) {
               className="text-muted-foreground underline-offset-2 hover:underline"
               onClick={() => setAttachContext(true)}
             >
-              + Attach workspace ({summary})
+              + Send {summary} with this message
             </button>
           ))}
         <FormatSelect value={displayFormat} onChange={setDisplayFormat} />

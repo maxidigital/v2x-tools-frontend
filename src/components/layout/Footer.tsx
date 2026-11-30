@@ -83,7 +83,7 @@ export function Footer() {
           <li>Retain data after processing is complete</li>
         </ul>
         <p>
-          <strong>AI chat (Ask):</strong> what you type in the chat, and the workspace content you attach to it,
+          <strong>AI chat (Ask):</strong> what you type in the chat, and the input or result you send with a message,
           is sent to an AI provider (OpenAI) to produce the answer; it is not used to train models. Do not use the
           chat for confidential data: Convert and Generate never leave our servers.
         </p>

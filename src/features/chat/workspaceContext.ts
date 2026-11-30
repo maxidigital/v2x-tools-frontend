@@ -13,7 +13,7 @@ function active() {
   return tabs.find((t) => t.id === activeTabId) ?? null;
 }
 
-/** "Input · UPER · 45 bytes + result #3 · JER", or null when the workspace is empty. */
+/** "the input (UPER, 45 bytes) and result #3 (JER)", or null when nothing is open. */
 export function workspaceSummary(): string | null {
   const { payload, inputFormat } = useConverterStore.getState();
   const parts: string[] = [];
@@ -21,11 +21,11 @@ export function workspaceSummary(): string | null {
   if (p) {
     const fmt = detectFormat(p) ?? inputFormat;
     const bytes = fmt === 'UPER' || fmt === 'WER' ? hexByteLength(p) : null;
-    parts.push(`Input · ${fmt}${bytes ? ` · ${bytes} bytes` : ''}`);
+    parts.push(`the input (${fmt}${bytes ? `, ${bytes} bytes` : ''})`);
   }
   const tab = active();
-  if (tab) parts.push(`result #${tab.number} · ${tab.format}`);
-  return parts.length ? parts.join(' + ') : null;
+  if (tab) parts.push(`result #${tab.number} (${tab.format})`);
+  return parts.length ? parts.join(' and ') : null;
 }
 
 /** The [Workspace] block prepended to the user's message (see the chat backend's instructions). */
