@@ -1,8 +1,9 @@
-"""Converts doc-src/faq.md and doc-src/changelog.md into pages in the docs style (public/doc/*.html).
+"""Converts doc-src/faq.md, doc-src/changelog.md and doc-src/roadmap.md into pages in the docs style (public/doc/*.html).
 
 Usage, from the repo root:
     python3 doc-src/md2doc.py doc-src/faq.md public/doc/faq.html faq
     python3 doc-src/md2doc.py doc-src/changelog.md public/doc/changelog.html changelog
+    python3 doc-src/md2doc.py doc-src/roadmap.md public/doc/roadmap.html roadmap
 
 Supports what these files use: ## / ### headings, paragraphs, "-" lists (2 spaces per level),
 "> " notes, **bold**, `code` and [links](url). The nav must match the other /doc pages.
@@ -11,7 +12,7 @@ import html, re, sys
 
 NAV = [("/doc/", "Overview"), ("/doc/web-tools.html", "Web tools"), ("/doc/messages.html", "Building messages"),
        ("/doc/mcp.html", "AI assistants (MCP)"), ("/doc/api.html", "API reference"),
-       ("/doc/faq.html", "FAQ"), ("/doc/changelog.html", "What's new")]
+       ("/doc/faq.html", "FAQ"), ("/doc/changelog.html", "What's new"), ("/doc/roadmap.html", "Roadmap")]
 
 def slug(t):
     t = re.sub(r"[`*?]", "", t.lower())
@@ -21,6 +22,7 @@ def fix_href(h):
     h = re.sub(r"^https://(v2x\.tools|tools\.asn1click\.com)/doc/", "/doc/", h)  # same-site links stay relative
     h = re.sub(r"^\./changelog", "/doc/changelog.html", h)
     h = re.sub(r"^\./faq", "/doc/faq.html", h)
+    h = re.sub(r"^\./roadmap", "/doc/roadmap.html", h)
     return h
 
 def inline(t):
@@ -59,17 +61,74 @@ def ul(lines, ind="    "):
         return s + pad + "</ul>\n"
     return render(items, ind)
 
-def convert(md, title, subtitle, active, description, toc):
+# roadmap: an "I'm interested" box after each feature (### heading + its paragraph). The click is an Umami event;
+# the email goes to the hub (POST /api/roadmap/interest). No counter is shown.
+def interest(feature):
+    return f"""    <div class="interest" data-feature="{feature}">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>"""
+
+ROADMAP_CSS = """
+    <style>
+        .interest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -4px 0 20px; font-size: 0.85rem; }
+        .interest button { font: inherit; cursor: pointer; border-radius: 6px; padding: 5px 12px; border: 1px solid #2563eb; background: #1e2a4a; color: #93c5fd; }
+        .interest button:hover { background: #24345c; }
+        .interest-btn.done { border-color: #16a34a; background: #14302a; color: #4ade80; cursor: default; }
+        .interest-form { display: flex; flex-wrap: wrap; gap: 8px; }
+        .interest-form[hidden] { display: none; }
+        .interest input { font: inherit; padding: 5px 10px; border-radius: 6px; border: 1px solid #2d3748; background: #161b27; color: #e2e8f0; min-width: 220px; }
+        .interest-msg { color: #94a3b8; }
+    </style>"""
+
+ROADMAP_JS = """
+<script>
+(function () {
+    function track(name, data) { try { if (window.umami) window.umami.track(name, data); } catch (e) {} }
+    function seen(f) { try { return localStorage.getItem("roadmap-interest:" + f) === "1"; } catch (e) { return false; } }
+    function remember(f) { try { localStorage.setItem("roadmap-interest:" + f, "1"); } catch (e) {} }
+    document.querySelectorAll(".interest").forEach(function (box) {
+        var f = box.dataset.feature, btn = box.querySelector(".interest-btn"),
+            form = box.querySelector(".interest-form"), msg = box.querySelector(".interest-msg");
+        function mark() { btn.textContent = "Interested \u2713"; btn.classList.add("done"); }
+        if (seen(f)) mark();
+        btn.addEventListener("click", function () {
+            if (!btn.classList.contains("done")) { track("roadmap_interest", { feature: f }); remember(f); mark(); }
+            form.hidden = false;
+            form.querySelector("input").focus();
+        });
+        form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var email = form.querySelector("input").value.trim();
+            msg.textContent = "Sending\u2026";
+            fetch("/api/roadmap/interest", { method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ feature: f, email: email }) })
+                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, b: b }; }); })
+                .then(function (res) {
+                    if (res.ok) { form.hidden = true; msg.textContent = "Thanks! We'll email you when it ships."; track("roadmap_notify", { feature: f }); }
+                    else msg.textContent = res.b.error || "Something went wrong. Please try again.";
+                })
+                .catch(function () { msg.textContent = "Something went wrong. Please try again."; });
+        });
+    });
+})();
+</script>"""
+
+def convert(md, title, subtitle, active, description, toc, roadmap=False):
     md = re.sub(r"<!--[\s\S]*?-->", "", md)
     md = re.sub(r"^(#{1,4} .*)$", r"\n\1\n", md, flags=re.M)
     blocks = [b.strip("\n") for b in re.split(r"\n\s*\n", md) if b.strip()]
     body, heads = [], []
+    pending = None   # roadmap: the feature whose box goes after its paragraph
     for b in blocks:
         lines = b.split("\n")
         h = re.match(r"^(#{1,4}) (.*)$", lines[0])
         if h and len(lines) == 1:
             lvl, t = len(h.group(1)), h.group(2)
             if lvl == 1: continue
+            if pending: body.append(interest(pending))
+            pending = slug(t) if roadmap and lvl == 3 else None
             heads.append((lvl, t, slug(t)))
             body.append(f'    <h{lvl} id="{slug(t)}">{inline(t)}</h{lvl}>')
         elif all(l.startswith(">") for l in lines):
@@ -78,6 +137,8 @@ def convert(md, title, subtitle, active, description, toc):
             body.append(ul(lines).rstrip("\n"))
         else:
             body.append("    <p>" + inline(" ".join(lines)) + "</p>")
+            if pending:
+                body.append(interest(pending)); pending = None
     # the first paragraph (intro) goes above the index
     intro = ""
     if toc and body and body[0].startswith("    <p>"):
@@ -91,7 +152,7 @@ def convert(md, title, subtitle, active, description, toc):
             else: parts.append(f'        <a href="#{i}">{inline(t)}</a>')
         toc_html = '    <div class="toc faq-toc">\n' + "\n".join(parts) + "\n    </div>\n\n"
     extra_css = ("\n    <style>.faq-toc h4:first-child { margin-top: 0; } .faq-toc a { display: block; margin: 2px 0; } .faq-toc h4 a { color: #94a3b8; }</style>"
-                 if toc else "")
+                 if toc else "") + (ROADMAP_CSS if roadmap else "")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -115,7 +176,7 @@ def convert(md, title, subtitle, active, description, toc):
     <footer>
         asn1click — <a href="/">Web tools</a> · <a href="https://asn1click.com">asn1click.com</a> · a product of <a href="https://v2xnow.de">v2xnow.de</a> · Hosted in the EU.
     </footer>
-</div>
+</div>""" + (ROADMAP_JS if roadmap else "") + """
 </body>
 </html>
 """
@@ -126,6 +187,9 @@ if __name__ == "__main__":
     if kind == "faq":
         page = convert(md, "FAQ", "Questions and answers", "/doc/faq.html",
                        "asn1click FAQ: privacy, supported ETSI messages, SAE J2735 vs ETSI DSRC, encodings (UPER, JER, XER), asn1c/Vanetza compatibility and known limitations.", True)
+    elif kind == "roadmap":
+        page = convert(md, "Roadmap", "What we are building next", "/doc/roadmap.html",
+                       "asn1click roadmap: private AI chat, saved chats, AI provider choice, scenarios and PCAP, full captured packets, SAE J2735 and 3GPP.", False, roadmap=True)
     else:
         page = convert(md, "What's new", "Changes to asn1click: web tools, API and MCP", "/doc/changelog.html",
                        "asn1click changelog: new ETSI message versions, encoding fixes, JER/XER changes and new API and MCP features.", False)

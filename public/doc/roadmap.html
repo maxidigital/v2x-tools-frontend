@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadmap — asn1click docs</title>
+    <meta name="description" content="asn1click roadmap: private AI chat, saved chats, AI provider choice, scenarios and PCAP, full captured packets, SAE J2735 and 3GPP.">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/doc/doc.css">
+    <style>
+        .interest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -4px 0 20px; font-size: 0.85rem; }
+        .interest button { font: inherit; cursor: pointer; border-radius: 6px; padding: 5px 12px; border: 1px solid #2563eb; background: #1e2a4a; color: #93c5fd; }
+        .interest button:hover { background: #24345c; }
+        .interest-btn.done { border-color: #16a34a; background: #14302a; color: #4ade80; cursor: default; }
+        .interest-form { display: flex; flex-wrap: wrap; gap: 8px; }
+        .interest-form[hidden] { display: none; }
+        .interest input { font: inherit; padding: 5px 10px; border-radius: 6px; border: 1px solid #2d3748; background: #161b27; color: #e2e8f0; min-width: 220px; }
+        .interest-msg { color: #94a3b8; }
+    </style>
+    <script defer src="https://cloud.umami.is/script.js" data-exclude-hash="true" data-website-id="18b30b9d-90d2-4f01-9668-36985baa91c3"></script>
+</head>
+<body>
+<div class="container">
+    <div class="wordmark">asn1click <span>docs</span></div>
+    <div class="subtitle">What we are building next</div>
+    <nav class="nav"><a href="/doc/">Overview</a> <a href="/doc/web-tools.html">Web tools</a> <a href="/doc/messages.html">Building messages</a> <a href="/doc/mcp.html">AI assistants (MCP)</a> <a href="/doc/api.html">API reference</a> <a href="/doc/faq.html">FAQ</a> <a href="/doc/changelog.html">What's new</a> <a href="/doc/roadmap.html" class="active">Roadmap</a></nav>
+
+    <p>What we are working on and what comes after it. There are no dates: priorities move with what people need. If a feature matters to you, press <strong>I'm interested</strong>, and leave your email if you want to hear when it ships. What has already shipped is in <a href="/doc/changelog.html">What's new</a>.</p>
+
+    <h2 id="now">Now</h2>
+
+    <h3 id="private-ai-chat">Private AI chat</h3>
+
+    <p>Ask the AI about your messages without the AI provider seeing your data. Payloads and sensitive values (positions, station IDs, timestamps) are replaced by tokens before they reach the model, and put back when the answer comes to you. The AI still sees the structure of the message, so it can explain it and find what is wrong.</p>
+
+    <div class="interest" data-feature="private-ai-chat">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>
+
+    <h3 id="saved-chats">Saved chats</h3>
+
+    <p>Your conversations stay in your account: come back to them, rename or delete them, or choose not to save one.</p>
+
+    <div class="interest" data-feature="saved-chats">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>
+
+    <h2 id="next">Next</h2>
+
+    <h3 id="choose-your-ai-provider">Choose your AI provider</h3>
+
+    <p>Pick the model behind Ask by quality, price and where your data is processed, including providers hosted in the EU.</p>
+
+    <div class="interest" data-feature="choose-your-ai-provider">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>
+
+    <h2 id="later">Later</h2>
+
+    <h3 id="scenarios-and-pcap">Scenarios and PCAP</h3>
+
+    <p>Build a sequence of messages, play it back and export it to PCAP. Import the messages of a PCAP capture.</p>
+
+    <div class="interest" data-feature="scenarios-and-pcap">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>
+
+    <h3 id="full-captured-packets-oer-and-coer">Full captured packets, OER and COER</h3>
+
+    <p>Paste a whole packet (GeoNetworking, BTP, IEEE 1609.2 / ETSI TS 103 097 security header) and get the message inside. Includes the OER/COER encodings that the security headers use.</p>
+
+    <div class="interest" data-feature="full-captured-packets-oer-and-coer">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>
+
+    <h3 id="sae-j2735">SAE J2735</h3>
+
+    <p>BSM, MAP, SPaT, TIM and the other J2735 messages, next to the ETSI ones.</p>
+
+    <div class="interest" data-feature="sae-j2735">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>
+
+    <h3 id="compare-and-batch">Compare and batch</h3>
+
+    <p>See what changed between two messages, and decode or convert many messages at once.</p>
+
+    <div class="interest" data-feature="compare-and-batch">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>
+
+    <h3 id="3gpp-messages">3GPP messages</h3>
+
+    <p>RRC and NGAP: aligned PER (APER), X.691 fragmentation and the ASN.1 features that 3GPP specifications use.</p>
+
+    <div class="interest" data-feature="3gpp-messages">
+        <button type="button" class="interest-btn">I'm interested</button>
+        <form class="interest-form" hidden><input type="email" required maxlength="254" placeholder="you@company.com" aria-label="Email"><button type="submit">Tell me when it ships</button></form>
+        <span class="interest-msg" role="status"></span>
+    </div>
+
+    <footer>
+        asn1click — <a href="/">Web tools</a> · <a href="https://asn1click.com">asn1click.com</a> · a product of <a href="https://v2xnow.de">v2xnow.de</a> · Hosted in the EU.
+    </footer>
+</div>
+<script>
+(function () {
+    function track(name, data) { try { if (window.umami) window.umami.track(name, data); } catch (e) {} }
+    function seen(f) { try { return localStorage.getItem("roadmap-interest:" + f) === "1"; } catch (e) { return false; } }
+    function remember(f) { try { localStorage.setItem("roadmap-interest:" + f, "1"); } catch (e) {} }
+    document.querySelectorAll(".interest").forEach(function (box) {
+        var f = box.dataset.feature, btn = box.querySelector(".interest-btn"),
+            form = box.querySelector(".interest-form"), msg = box.querySelector(".interest-msg");
+        function mark() { btn.textContent = "Interested ✓"; btn.classList.add("done"); }
+        if (seen(f)) mark();
+        btn.addEventListener("click", function () {
+            if (!btn.classList.contains("done")) { track("roadmap_interest", { feature: f }); remember(f); mark(); }
+            form.hidden = false;
+            form.querySelector("input").focus();
+        });
+        form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var email = form.querySelector("input").value.trim();
+            msg.textContent = "Sending…";
+            fetch("/api/roadmap/interest", { method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ feature: f, email: email }) })
+                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, b: b }; }); })
+                .then(function (res) {
+                    if (res.ok) { form.hidden = true; msg.textContent = "Thanks! We'll email you when it ships."; track("roadmap_notify", { feature: f }); }
+                    else msg.textContent = res.b.error || "Something went wrong. Please try again.";
+                })
+                .catch(function () { msg.textContent = "Something went wrong. Please try again."; });
+        });
+    });
+})();
+</script>
+</body>
+</html>

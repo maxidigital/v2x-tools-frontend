@@ -21,7 +21,7 @@ The ETSI C-ITS message set: CAM, DENM, CPM, VAM, MAPEM, SPATEM, IVIM, SREM, SSEM
 From the ITS PDU header (`protocolVersion` + `messageID`). The public default is the newest version we have for that message; the result shows which definition was used ("Auto-detected as …"). You can always pick a version explicitly, and signed-in users can set their own default per message type.
 
 ### Can I decode SAE J2735 messages (BSM, MAP, SPaT, TIM)?
-Not yet. J2735 is on the roadmap. Its message frame relies on ASN.1 information object classes that our parser does not fully support yet (see [Known limitations](#known-limitations)).
+Not yet. J2735 is on the [roadmap](./roadmap#sae-j2735). Its message frame relies on ASN.1 information object classes that our parser does not fully support yet (see [Known limitations](#known-limitations)).
 
 ### Can I use the ETSI MAPEM/SPATEM definitions to decode J2735 MAP or SPaT?
 No, even though they look almost identical. ETSI's DSRC module (TS 103 301) takes some types from the ETSI Common Data Dictionary instead of defining them like J2735:
@@ -42,7 +42,7 @@ On 2026-11-24 JER and XER were changed to follow the standards: enumerations by 
 asn1c departs from X.691 in a few places: it merges extension additions into the root of some constraints (e.g. `PathPredicted`, `DeltaPositions`), drops SIZE extensibility after `WITH COMPONENT`, and drops the extension bit of some open-type ids (CAM 2.3.1 extension containers). asn1click follows X.691 by default, like Objective Systems and asn1tools. Choose **asn1c / Vanetza** in the rules selector (API: `X-Compat: asn1c`) to get byte-identical output with those stacks. See [Web tools](https://tools.asn1click.com/doc/web-tools.html) and the [API reference](https://tools.asn1click.com/doc/api.html).
 
 ### Can I paste a full captured packet (GeoNetworking + security header + BTP)?
-Not yet. Paste only the message itself (the bytes starting with the ITS PDU header). Unwrapping GeoNetworking, BTP and IEEE 1609.2 / TS 103 097 secured packets is on the roadmap.
+Not yet. Paste only the message itself (the bytes starting with the ITS PDU header). Unwrapping GeoNetworking, BTP and IEEE 1609.2 / TS 103 097 secured packets is on the [roadmap](./roadmap#full-captured-packets-oer-and-coer).
 
 ### How is this different from Wireshark, asn1c or the USDOT ConnectedVCS validator?
 - **Wireshark** decodes ETSI messages inside packet captures, with the ASN.1 versions compiled into your Wireshark build. asn1click works from a hex string, encodes and generates messages, lets you choose the version, explains why a payload is invalid, and has an API and an MCP server.
