@@ -1,8 +1,9 @@
-import type { ComponentType } from 'react';
-import { FileInput, Shuffle, Sparkles, TreePine } from 'lucide-react';
+import { useState, type ComponentType } from 'react';
+import { FileInput, Settings, Shuffle, Sparkles, TreePine } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useUiStore, type InputMode } from '@/stores/useUiStore';
+import { SettingsDialog } from './SettingsDialog';
 
 interface RailButtonProps {
   icon: ComponentType<{ className?: string }>;
@@ -46,6 +47,7 @@ function RailButton({ icon: Icon, label, active, disabled, href, onClick }: Rail
 export function ToolRail() {
   const { inputMode, setInputMode } = useUiStore();
   const set = (m: InputMode) => () => setInputMode(m);
+  const [settings, setSettings] = useState(false);
 
   return (
     <aside className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border py-3">
@@ -54,6 +56,10 @@ export function ToolRail() {
       <RailButton icon={Shuffle} label="Generate" active={inputMode === 'generate'} onClick={set('generate')} />
       <div className="my-1 h-px w-6 bg-border" />
       <RailButton icon={TreePine} label="ASN.1 Explorer" disabled />
+      <div className="mt-auto">
+        <RailButton icon={Settings} label="Settings" active={settings} onClick={() => setSettings(true)} />
+      </div>
+      <SettingsDialog open={settings} onOpenChange={setSettings} />
     </aside>
   );
 }
