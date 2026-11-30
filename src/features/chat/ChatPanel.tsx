@@ -1,5 +1,5 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react';
-import { ArrowUp, Check, FileInput, Loader2, LogIn, PanelRight, Plus, Shuffle, Sparkles, Square, Wrench, X } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowUp, Check, Copy, FileInput, Loader2, LogIn, PanelRight, Plus, Shuffle, Sparkles, Square, Wrench, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -77,7 +77,7 @@ function Message({ m, last, streaming }: { m: ChatMessage; last: boolean; stream
         </div>
       )}
       {m.content ? (
-        <AnswerBody text={m.content} />
+        <AnswerBody text={m.content} done={!(last && streaming)} />
       ) : (
         last && streaming && !m.error && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
       )}
@@ -91,7 +91,33 @@ function Message({ m, last, streaming }: { m: ChatMessage; last: boolean; stream
   );
 }
 
-function AnswerBody({ text }: { text: string }) {
+/** Copies the answer as the AI wrote it (Markdown, without the follow-up suggestions). */
+function CopyAnswer({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text.trim());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // clipboard not available (permissions, insecure context): nothing to do
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      title="Copy the answer"
+      aria-label="Copy the answer"
+      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+    >
+      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  );
+}
+
+function AnswerBody({ text, done }: { text: string; done: boolean }) {
   const { body, suggestions } = splitSuggestions(text);
   // results already open in the side panel are not shown twice
   const tabs = useConverterStore((s) => s.tabs);
@@ -113,6 +139,7 @@ function AnswerBody({ text }: { text: string }) {
           ))}
         </div>
       )}
+      {done && body.trim() && <CopyAnswer text={body} />}
     </>
   );
 }
