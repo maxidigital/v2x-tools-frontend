@@ -11,8 +11,8 @@ import { MessageVersionsTable } from '@/features/converter/components/VersionsDi
 import { COMPAT_OPTIONS, type Format } from '@/types';
 
 /** The formats the chat can show generated messages in (same list as the chat's own selector). */
-const CHAT_FORMATS: { value: Format; label: string; hint: string }[] = [
-  { value: 'JER', label: 'JSON (JER)', hint: 'Readable, the default' },
+const CHAT_FORMATS: { value: Format; label: string; hint: string; isDefault?: boolean }[] = [
+  { value: 'JER', label: 'JSON (JER)', hint: 'Readable', isDefault: true },
   { value: 'XER', label: 'XML (XER)', hint: 'For XML tooling' },
   { value: 'UPER', label: 'UPER (hex)', hint: 'The bytes on the air' },
 ];
@@ -95,7 +95,14 @@ function ChatSection() {
         <div className="flex flex-col gap-2 sm:flex-row">
           {CHAT_FORMATS.map((f) => (
             <Choice key={f.value} selected={displayFormat === f.value} onClick={() => setDisplayFormat(f.value)}>
-              <span className="block font-medium text-foreground">{f.label}</span>
+              <span className="flex items-center gap-2 font-medium text-foreground">
+                {f.label}
+                {f.isDefault && (
+                  <span className="rounded border border-border px-1.5 py-px text-[10px] font-normal uppercase tracking-wide text-muted-foreground">
+                    Default
+                  </span>
+                )}
+              </span>
               <span className="block text-xs text-muted-foreground">{f.hint}</span>
             </Choice>
           ))}
