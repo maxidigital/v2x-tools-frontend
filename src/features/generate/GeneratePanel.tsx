@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Loader2, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +11,7 @@ import {
 import { FormatSelect } from '@/features/converter/components/FormatSelect';
 import { useGenerate } from './hooks/useGenerate';
 import { useUiStore } from '@/stores/useUiStore';
+import { messageLabels } from '@/services/hubClient';
 import {
   GENERATE_CONTENTS,
   MESSAGE_TYPES,
@@ -29,6 +30,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 export function GeneratePanel() {
   const [ref, setRef] = useState(MESSAGE_TYPES[0].ref);
+  // The hub names each version ("DENM 2.2.1 (ETSI TS 103 831)"); the built-in labels are only the fallback.
+  const [labels, setLabels] = useState<Record<string, string>>({});
+  useEffect(() => {
+    messageLabels().then(setLabels, () => {});
+  }, []);
   const [format, setFormat] = useState<Format>('UPER');
   const [content, setContent] = useState<GenerateContent>('RANDOM');
   const { run, isLoading } = useGenerate();
@@ -56,7 +62,7 @@ export function GeneratePanel() {
           <SelectContent>
             {MESSAGE_TYPES.map((m) => (
               <SelectItem key={m.ref} value={m.ref}>
-                {m.label}
+                {labels[m.ref] ?? m.label}
               </SelectItem>
             ))}
           </SelectContent>

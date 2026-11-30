@@ -30,7 +30,7 @@ export default function App() {
         <Footer />
       </div>
       <WelcomeDialog />
-      <Toaster theme={isDark ? 'dark' : 'light'} position="bottom-right" richColors />
+      <Toaster theme={isDark ? 'dark' : 'light'} position="bottom-right" richColors closeButton />
     </TooltipProvider>
   );
 }

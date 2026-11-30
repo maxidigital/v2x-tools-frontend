@@ -146,7 +146,7 @@ export function VersionsDialog() {
                               Public default ({row.publicDefault ?? '—'})
                             </SelectItem>
                             {row.versions.map((v) => (
-                              <SelectItem key={v.name} value={v.name} className="font-mono text-xs" title={v.description}>
+                              <SelectItem key={v.name} value={v.name} className="font-mono text-xs" title={v.version ?? v.description}>
                                 {v.name}
                               </SelectItem>
                             ))}

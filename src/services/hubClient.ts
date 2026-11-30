@@ -93,6 +93,17 @@ export async function convert({ payload, from, to, ref, compat }: ConvertRequest
   return { text, info: resolvedInfo(res) };
 }
 
+/** GET /api/messages — name → how its version is called ("CAM 2.3.1 (ETSI TS 103 900)"), for the selectors. */
+export async function messageLabels(): Promise<Record<string, string>> {
+  const res = await fetch(`${BASE}/api/messages`, { headers: authHeaders() });
+  if (!res.ok) throw new HubError('Could not load the messages', res.status);
+  const data = (await res.json()) as { name?: unknown; version?: unknown }[];
+  const out: Record<string, string> = {};
+  for (const m of Array.isArray(data) ? data : [])
+    if (typeof m.name === 'string' && typeof m.version === 'string') out[m.name] = m.version;
+  return out;
+}
+
 /** GET /api/messages/versions — per header identity: the versions, the public default and the user's own. */
 export async function messageVersions(): Promise<MessageVersionRow[]> {
   const res = await fetch(`${BASE}/api/messages/versions`, { headers: authHeaders() });
