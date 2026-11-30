@@ -87,7 +87,8 @@ function ThemeSection() {
 }
 
 function ChatSection() {
-  const { displayFormat, setDisplayFormat, alwaysSendInputResult, setAlwaysSendInputResult } = useChatStore();
+  const { displayFormat, setDisplayFormat, alwaysSendInputResult, setAlwaysSendInputResult, showSuggestions, setShowSuggestions } =
+    useChatStore();
   return (
     <>
       <Group title="Show generated messages as" hint="The format of the messages the AI generates or changes. You can also ask for another one in the chat.">
@@ -107,6 +108,14 @@ function ChatSection() {
             without pasting. Off: send them only when you click "+ Send … with this message".
           </p>
           <Toggle on={alwaysSendInputResult} onChange={setAlwaysSendInputResult} label="Send the input and the open result with every message" />
+        </div>
+      </Group>
+      <Group title="Follow-up suggestions">
+        <div className="flex items-start justify-between gap-6">
+          <p className="text-sm text-muted-foreground">
+            Show the suggested next questions under each answer. Clicking one puts it in the message box.
+          </p>
+          <Toggle on={showSuggestions} onChange={setShowSuggestions} label="Show follow-up suggestions" />
         </div>
       </Group>
     </>

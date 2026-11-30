@@ -40,6 +40,8 @@ interface ChatState {
   sendInputResult: boolean;
   /** Settings → Chat: send them with every message by default (off unless the user turns it on). */
   alwaysSendInputResult: boolean;
+  /** Settings → Chat: show the follow-up suggestions under each answer (on by default). */
+  showSuggestions: boolean;
   /** Text waiting in the input box (set by "Ask AI" entry points). */
   draft: string;
   /** The user hid the results panel in Ask mode. */
@@ -52,6 +54,7 @@ interface ChatState {
   setDraft: (d: string) => void;
   setSendInputResult: (v: boolean) => void;
   setAlwaysSendInputResult: (on: boolean) => void;
+  setShowSuggestions: (on: boolean) => void;
   setOutputHidden: (v: boolean) => void;
   setMobileResults: (v: boolean) => void;
   setDisplayFormat: (f: Format) => void;
@@ -62,6 +65,15 @@ interface ChatState {
 
 const FORMAT_KEY = 'v2x-chat-format';
 const ALWAYS_KEY = 'v2x-chat-send-input-result';
+const SUGGESTIONS_KEY = 'v2x-chat-suggestions';
+
+function savedSuggestions(): boolean {
+  try {
+    return localStorage.getItem(SUGGESTIONS_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
 
 function savedAlways(): boolean {
   try {
@@ -100,6 +112,7 @@ export const useChatStore = create<ChatState>((set, get) => {
     anonymous: false,
     sendInputResult: savedAlways(),
     alwaysSendInputResult: savedAlways(),
+    showSuggestions: savedSuggestions(),
     draft: '',
     outputHidden: false,
     mobileResults: false,
@@ -107,6 +120,14 @@ export const useChatStore = create<ChatState>((set, get) => {
 
     setDraft: (draft) => set({ draft }),
     setSendInputResult: (sendInputResult) => set({ sendInputResult }),
+    setShowSuggestions: (on) => {
+      set({ showSuggestions: on });
+      try {
+        localStorage.setItem(SUGGESTIONS_KEY, on ? '1' : '0');
+      } catch {
+        // not remembered: fine
+      }
+    },
     setAlwaysSendInputResult: (on) => {
       set({ alwaysSendInputResult: on, sendInputResult: on });
       try {

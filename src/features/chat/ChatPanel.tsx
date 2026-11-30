@@ -121,10 +121,11 @@ function AnswerBody({ text, done }: { text: string; done: boolean }) {
   const { body, suggestions } = splitSuggestions(text);
   // results already open in the side panel are not shown twice
   const tabs = useConverterStore((s) => s.tabs);
+  const showSuggestions = useChatStore((s) => s.showSuggestions);
   return (
     <>
       <ChatMarkdown text={collapseResults(body, tabs)} onOpenResult={openResult} />
-      {suggestions.length > 0 && (
+      {showSuggestions && suggestions.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
           {suggestions.map((sg) => (
             <button
