@@ -1,4 +1,4 @@
-# Build the Vite/React app. `public/` (kept static pages: dev-console, stats,
+# Build the Vite/React app. `public/` (kept static pages: stats,
 # contact, doc/, images, robots, sitemap, manifest) is copied into dist/ by Vite.
 FROM node:20-alpine AS build
 WORKDIR /app
