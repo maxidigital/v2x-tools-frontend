@@ -1,6 +1,6 @@
 # Roadmap
 
-What we are working on and what comes after it. There are no dates: priorities move with what people need. If a feature matters to you, press **I'm interested**, and leave your email if you want to hear when it ships. What has already shipped is in [What's new](./changelog).
+What we are working on and what comes after it. If a feature matters to you, press **I'm interested**, and leave your email if you want to hear when it ships. What has already shipped is in [What's new](./changelog).
 
 ## Now
 
