@@ -55,13 +55,26 @@ function byIdentity(a: MessageVersionRow, b: MessageVersionRow): number {
   return ma - mb || pa - pb;
 }
 
+/** What auto-detect does, for the table's caption. */
+function VersionsHint({ user }: { user: unknown }) {
+  return (
+    <p className="text-xs text-muted-foreground">
+      Without a ref, a payload is decoded with the definition chosen for its header
+      (protocolVersion + messageId). The public default is the newest version.
+      {user
+        ? ' You can pick your own per message type: only your account changes.'
+        : ' Log in to pick your own per message type.'}
+    </p>
+  );
+}
+
 /**
  * Which definition auto-detect uses for each V2X header identity, and — for a logged-in user — the choice of
  * their own (only theirs changes; the public default stays). Anonymous users see the table read-only.
+ * Loads when it mounts: used in this dialog and in Settings.
  */
-export function VersionsDialog() {
+export function MessageVersionsTable({ hint = true }: { hint?: boolean }) {
   const user = useAuthStore((s) => s.user);
-  const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<MessageVersionRow[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -74,8 +87,8 @@ export function VersionsDialog() {
   };
 
   useEffect(() => {
-    if (open) void load();
-  }, [open, user?.id]);
+    void load();
+  }, [user?.id]);
 
   const choose = async (row: MessageVersionRow, value: string) => {
     setBusy(row.identity);
@@ -92,24 +105,8 @@ export function VersionsDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" title="Message versions used by auto-detect">
-          <Layers className="h-4 w-4" /> <span className="hidden sm:inline">Versions</span>
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Message versions</DialogTitle>
-          <DialogDescription>
-            Without a ref, a payload is decoded with the definition chosen for its header
-            (protocolVersion + messageId). The public default is the newest version.
-            {user
-              ? ' You can pick your own per message type: only your account changes.'
-              : ' Log in to pick your own per message type.'}
-          </DialogDescription>
-        </DialogHeader>
-
+    <div className="space-y-3">
+      {hint && <VersionsHint user={user} />}
         {!rows ? (
           <div className="flex justify-center py-6 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -171,6 +168,28 @@ export function VersionsDialog() {
             </tbody>
           </table>
         )}
+    </div>
+  );
+}
+
+export function VersionsDialog() {
+  const user = useAuthStore((s) => s.user);
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm" title="Message versions used by auto-detect">
+          <Layers className="h-4 w-4" /> <span className="hidden sm:inline">Versions</span>
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[85vh] overflow-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Message versions</DialogTitle>
+          <DialogDescription asChild>
+            <div><VersionsHint user={user} /></div>
+          </DialogDescription>
+        </DialogHeader>
+        {open && <MessageVersionsTable hint={false} />}
       </DialogContent>
     </Dialog>
   );

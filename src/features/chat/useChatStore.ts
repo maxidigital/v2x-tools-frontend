@@ -36,8 +36,10 @@ interface ChatState {
   remaining: number | null;
   /** The last answer was served as an anonymous visitor (free trial messages). */
   anonymous: boolean;
-  /** Send the input and the open result along with the next message (off by default; one message only). */
+  /** Send the input and the open result along with the next message (one message; then back to the preference). */
   sendInputResult: boolean;
+  /** Settings → Chat: send them with every message by default (off unless the user turns it on). */
+  alwaysSendInputResult: boolean;
   /** Text waiting in the input box (set by "Ask AI" entry points). */
   draft: string;
   /** The user hid the results panel in Ask mode. */
@@ -49,6 +51,7 @@ interface ChatState {
 
   setDraft: (d: string) => void;
   setSendInputResult: (v: boolean) => void;
+  setAlwaysSendInputResult: (on: boolean) => void;
   setOutputHidden: (v: boolean) => void;
   setMobileResults: (v: boolean) => void;
   setDisplayFormat: (f: Format) => void;
@@ -58,6 +61,15 @@ interface ChatState {
 }
 
 const FORMAT_KEY = 'v2x-chat-format';
+const ALWAYS_KEY = 'v2x-chat-send-input-result';
+
+function savedAlways(): boolean {
+  try {
+    return localStorage.getItem(ALWAYS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function savedFormat(): Format {
   try {
@@ -86,7 +98,8 @@ export const useChatStore = create<ChatState>((set, get) => {
     streaming: false,
     remaining: null,
     anonymous: false,
-    sendInputResult: false,
+    sendInputResult: savedAlways(),
+    alwaysSendInputResult: savedAlways(),
     draft: '',
     outputHidden: false,
     mobileResults: false,
@@ -94,6 +107,14 @@ export const useChatStore = create<ChatState>((set, get) => {
 
     setDraft: (draft) => set({ draft }),
     setSendInputResult: (sendInputResult) => set({ sendInputResult }),
+    setAlwaysSendInputResult: (on) => {
+      set({ alwaysSendInputResult: on, sendInputResult: on });
+      try {
+        localStorage.setItem(ALWAYS_KEY, on ? '1' : '0');
+      } catch {
+        // not remembered: fine
+      }
+    },
     setOutputHidden: (outputHidden) => set({ outputHidden }),
     setMobileResults: (mobileResults) => set({ mobileResults }),
     setDisplayFormat: (displayFormat) => {
@@ -107,7 +128,7 @@ export const useChatStore = create<ChatState>((set, get) => {
 
     reset: () => {
       controller?.abort();
-      set({ messages: [], streaming: false, draft: '', sendInputResult: false });
+      set({ messages: [], streaming: false, draft: '', sendInputResult: get().alwaysSendInputResult });
     },
 
     stop: () => controller?.abort(),
@@ -127,7 +148,7 @@ export const useChatStore = create<ChatState>((set, get) => {
       };
       const assistant: ChatMessage = { id: uid(), role: 'assistant', content: '', tools: [] };
       const history = [...get().messages, user];
-      set({ messages: [...history, assistant], streaming: true, draft: '', outputHidden: false, sendInputResult: false });
+      set({ messages: [...history, assistant], streaming: true, draft: '', outputHidden: false, sendInputResult: get().alwaysSendInputResult });
 
       controller = new AbortController();
       try {
@@ -261,7 +282,7 @@ export function snapshotChat() {
     const s = JSON.parse(raw) as Partial<ChatState> & { mode?: string };
     useChatStore.setState({
       messages: (s.messages ?? []).map((m) => ({ ...m, tools: m.tools?.map((t) => ({ ...t, done: true })) })),
-      sendInputResult: s.sendInputResult ?? false,
+      sendInputResult: s.sendInputResult ?? savedAlways(),
       draft: s.draft ?? '',
       outputHidden: s.outputHidden ?? false,
       // a fresh quota applies once logged in; the next answer reports it
