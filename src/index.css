@@ -92,8 +92,13 @@
 *::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
 *::-webkit-scrollbar-corner { background: transparent; }
-/* The result tabs' strip: a 4px blue bar under the tabs (they have a fixed height, so it doesn't squash them). */
-.tab-scrollbar { scrollbar-color: hsl(var(--primary) / 0.6) transparent; }
+/* The result tabs' strip: a 4px blue bar under the tabs. Chrome ignores ::-webkit-scrollbar as soon as the
+   standard scrollbar-width/-color are set (the * rule above), so they go back to auto here; Firefox, which has
+   no ::-webkit-scrollbar, keeps the standard ones. */
+.tab-scrollbar { scrollbar-width: auto; scrollbar-color: auto; }
+@supports not selector(::-webkit-scrollbar) {
+  .tab-scrollbar { scrollbar-width: thin; scrollbar-color: hsl(var(--primary) / 0.6) transparent; }
+}
 .tab-scrollbar::-webkit-scrollbar { height: 4px; }
 .tab-scrollbar::-webkit-scrollbar-thumb { background: hsl(var(--primary) / 0.6); }
 .tab-scrollbar::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }

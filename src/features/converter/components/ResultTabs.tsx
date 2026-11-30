@@ -47,7 +47,7 @@ function TabButton({ tab, active }: { tab: ResultTab; active: boolean }) {
           }}
           className={cn(
             // fixed height: the strip's scrollbar never squashes the tabs
-            'group flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border border-b-0 px-3 text-xs transition-colors',
+            'group flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border border-b-0 px-3 text-xs transition-colors',
             isNew && 'tab-flash',
             active
               ? 'border-border bg-card text-foreground shadow-[inset_0_2px_0_hsl(var(--primary))]'
