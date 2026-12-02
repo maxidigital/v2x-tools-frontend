@@ -1,5 +1,6 @@
 import type { Format } from '@/types';
 import { stripComments } from './comments';
+import { parseBinary } from './binary';
 
 /**
  * Sniff the wire format of a pasted payload.
@@ -8,6 +9,7 @@ import { stripComments } from './comments';
  *  - XER  → starts with `<` ends with `>`
  *  - UPER → hex, or `uper:` prefix, or hex starting with `02` (ETSI ITS header)
  *  - WER  → `wer:` prefix over hex
+ *  - Base64 (UPER, or WER with `wer:`): `base64:`, or Base64 whose first byte is an ITS protocolVersion (1-3)
  * Returns null when nothing matches.
  */
 export function detectFormat(raw: string): Format | null {
@@ -37,12 +39,19 @@ export function detectFormat(raw: string): Format | null {
     if (input.toLowerCase().startsWith('uper:') || clean.startsWith('02')) return 'UPER';
   }
 
+  // Base64: forced, prefixed, or starting with an ITS header (protocolVersion 1-3)
+  const b = parseBinary(input);
+  if (b && b.encoding === 'base64') {
+    if (b.prefix === 'wer:') return 'WER';
+    const explicit = b.prefix === 'uper:' || /^(base64|b64)\s*:/i.test(clean);
+    if (explicit || (b.bytes[0] >= 1 && b.bytes[0] <= 3)) return 'UPER';
+  }
+
   return null;
 }
 
-/** Byte length of a hex payload (legacy `updateBytesLen`); null when not hex. */
+/** Byte length of a binary payload, hex or Base64 (legacy `updateBytesLen`); null when not binary. */
 export function hexByteLength(raw: string): number | null {
-  const clean = stripComments(raw).trim().replace(/^(uper:|wer:)/i, '');
-  if (clean.length === 0 || !/^[0-9A-Fa-f]+$/.test(clean)) return null;
-  return Math.floor(clean.length / 2);
+  const b = parseBinary(raw);
+  return b ? b.bytes.length : null;
 }

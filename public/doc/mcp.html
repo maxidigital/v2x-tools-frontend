@@ -49,7 +49,7 @@
         <tr><td><code>generate</code></td><td>Creates a message: <code>minimal</code>, <code>random</code> or <code>full</code>,
             plus <code>set</code> commands such as <code>speed=50 km/h</code> (<a href="/doc/messages.html">Building messages</a>).</td></tr>
         <tr><td><code>modify</code></td><td>Changes fields of an existing message and returns it in the same format; the rest stays as it was.</td></tr>
-        <tr><td><code>convert</code></td><td>Between UPER, WER (hex) and JER, XER (JSON, XML).</td></tr>
+        <tr><td><code>convert</code></td><td>Between UPER (hex or Base64) and JER, XER (JSON, XML). <code>generate</code>, <code>modify</code> and <code>convert</code> take <code>binary: "base64"</code> to return UPER as Base64.</td></tr>
         <tr><td><code>validate</code></td><td>Checks a message against its type without changing its format.</td></tr>
         <tr><td><code>diagnose</code></td><td>Bit-by-bit breakdown of a UPER payload; for a broken one, where it breaks.</td></tr>
         <tr><td><code>find_paths</code></td><td>Where a field or a CHOICE alternative is in a message: the exact paths to set.</td></tr>

@@ -24,6 +24,14 @@ describe('detectFormat', () => {
     expect(detectFormat('wer:ff00')).toBe('WER');
   });
 
+  it('detects Base64 UPER (ITS header, prefix or base64:)', () => {
+    expect(detectFormat('AgIAAAAAAAAABrSdIA1pOkAA')).toBe('UPER');
+    expect(detectFormat('uper:AgIAAATS')).toBe('UPER');
+    expect(detectFormat('base64:/wD/AP8A')).toBe('UPER');
+    expect(detectFormat('wer:AgIAAATS')).toBe('WER');
+    expect(detectFormat('helloworld')).toBeNull();
+  });
+
   it('returns null for unknown input', () => {
     expect(detectFormat('hello world')).toBeNull();
     expect(detectFormat('')).toBeNull();
@@ -34,6 +42,11 @@ describe('hexByteLength', () => {
   it('counts bytes from hex, ignoring prefixes', () => {
     expect(hexByteLength('02014ac3')).toBe(4);
     expect(hexByteLength('uper:02014ac3')).toBe(4);
+  });
+
+  it('counts bytes from Base64', () => {
+    expect(hexByteLength('AgIAAATS')).toBe(6);
+    expect(hexByteLength('uper:AgIAAA==')).toBe(4);
   });
 
   it('returns null for non-hex', () => {

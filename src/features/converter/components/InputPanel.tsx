@@ -51,7 +51,7 @@ export function InputPanel() {
           value={payload}
           onChange={setPayload}
           format={inputFormat}
-          placeholder="Paste a V2X payload — UPER/WER hex, or JSON / XML…"
+          placeholder="Paste a V2X payload — UPER/WER as hex or Base64, or JSON / XML…"
         />
       </div>
 

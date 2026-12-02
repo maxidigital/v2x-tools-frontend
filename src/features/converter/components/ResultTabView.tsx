@@ -3,6 +3,8 @@ import { CodeView } from '@/components/CodeView';
 import { detectFormat } from '@/lib/formatDetect';
 import { splitComments } from '@/lib/comments';
 import { ResolvedLabel } from './ResolvedLabel';
+import { parseBinary } from '@/lib/binary';
+import { useConverterStore } from '@/stores/useConverterStore';
 import type { ResultTab } from '@/types';
 
 /** A single result: original input (top) over decoded output (bottom), resizable. */
@@ -10,6 +12,8 @@ export function ResultTabView({ tab, fontSize }: { tab: ResultTab; fontSize: num
   // `#` lines (what it was for, the operation) above the payload; generate has no payload, only them
   const { comments, body } = splitComments(tab.originalInput);
   const inputFormat = detectFormat(body) ?? 'UPER';
+  const setTabEncoding = useConverterStore((s) => s.setTabEncoding);
+  const binary = tab.format === 'UPER' || tab.format === 'WER' ? parseBinary(tab.content) : null;
 
   return (
     <PanelGroup direction="vertical" className="h-full">
@@ -35,6 +39,24 @@ export function ResultTabView({ tab, fontSize }: { tab: ResultTab; fontSize: num
         <div className="flex flex-wrap items-center gap-x-2 px-3 py-1 text-[11px] text-muted-foreground">
           <span className="uppercase tracking-wide">Output · {tab.format}</span>
           <ResolvedLabel info={tab.info} />
+          {binary && (
+            <span className="ml-auto flex items-center gap-1" role="group" aria-label="Show the bytes as">
+              {(['hex', 'base64'] as const).map((enc) => (
+                <button
+                  key={enc}
+                  type="button"
+                  onClick={() => setTabEncoding(tab.id, enc)}
+                  aria-pressed={binary.encoding === enc}
+                  className={
+                    'rounded px-1.5 py-0.5 ' +
+                    (binary.encoding === enc ? 'bg-muted font-medium text-foreground' : 'hover:text-foreground')
+                  }
+                >
+                  {enc === 'hex' ? 'Hex' : 'Base64'}
+                </button>
+              ))}
+            </span>
+          )}
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
           <CodeView value={tab.content} format={tab.format} readOnly fontSize={fontSize} />

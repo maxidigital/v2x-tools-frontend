@@ -1,3 +1,4 @@
+import { rewriteBinary } from '@/lib/binary';
 import { create } from 'zustand';
 import type { Compat, Format, ResultTab } from '@/types';
 
@@ -39,6 +40,8 @@ interface ConverterState {
   closeOthers: (id: string) => void;
   closeAll: () => void;
   renameTab: (id: string, name: string) => void;
+  /** Show a binary (UPER/WER) result as hex or Base64: rewrites its content, so copy and export follow. */
+  setTabEncoding: (id: string, to: 'hex' | 'base64') => void;
   setActiveTab: (id: string) => void;
 }
 
@@ -101,6 +104,15 @@ export const useConverterStore = create<ConverterState>((set) => ({
   renameTab: (id, name) =>
     set((s) => ({
       tabs: s.tabs.map((t) => (t.id === id ? { ...t, customName: name } : t)),
+    })),
+
+  setTabEncoding: (id, to) =>
+    set((s) => ({
+      tabs: s.tabs.map((t) => {
+        if (t.id !== id) return t;
+        const content = rewriteBinary(t.content, to);
+        return content === null ? t : { ...t, content };
+      }),
     })),
 
   setActiveTab: (activeTabId) => set({ activeTabId }),

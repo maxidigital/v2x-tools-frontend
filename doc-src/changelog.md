@@ -2,6 +2,10 @@
 
 <!-- Source of public/doc/changelog.html (regenerate with doc-src/md2doc.py). Newest first. -->
 
+## 2026-12-02
+
+- **Base64:** UPER and WER payloads can be pasted or sent as Base64 as well as hex, in the web tools, the API and the MCP. Valid hex is still read as hex; prefix with `base64:` to be explicit. Results can be returned as Base64: the **Hex / Base64** switch on a UPER result tab, `X-Binary: base64` in the API, `binary: "base64"` in the MCP's generate, modify and convert.
+
 ## 2026-11-29
 
 - **Ask mode (beta):** an AI chat specialised in ASN.1 and V2X, built into the web tools. Results open as tabs next to the conversation, you can send the input or the open result along with a question, a format selector keeps every generated message in JSON, XML or UPER, and follow-up suggestions are one click away. Try it without an account. What you type goes to an AI provider: don't use it for confidential data.

@@ -22,8 +22,9 @@
     <h2 id="concepts">Concepts</h2>
     <h3>Encodings</h3>
     <ul>
-        <li><code>UPER</code> / <code>WER</code>: binary, sent and received as hex text (optional <code>uper:</code> /
-            <code>wer:</code> prefix).</li>
+        <li><code>UPER</code> / <code>WER</code>: binary, sent as hex or Base64 text (optional <code>uper:</code> /
+            <code>wer:</code> prefix; <code>base64:</code> forces Base64), received as hex, or as Base64 with
+            <code>X-Binary: base64</code>.</li>
         <li><code>JER</code> / <code>XER</code>: JSON (X.697) and XML (X.693). Every encoding checks the constraints.</li>
     </ul>
     <h3>Identifying the message (<code>X-Ref</code>)</h3>
@@ -56,6 +57,7 @@
         <tr><td><code>X-To</code></td><td class="req">required</td><td>Output: same values.</td></tr>
         <tr><td><code>X-Ref</code></td><td>optional</td><td>Which definition; omit to auto-detect.</td></tr>
         <tr><td><code>X-Compat</code></td><td>optional</td><td><code>standard</code> or <code>asn1c</code>.</td></tr>
+        <tr><td><code>X-Binary</code></td><td>optional</td><td>A UPER/WER result as <code>hex</code> (default) or <code>base64</code>.</td></tr>
     </table>
     <h4>Decode UPER to JSON (auto-detect)</h4>
     <pre><code>curl -X POST "https://api.asn1click.com/convert" \
@@ -67,6 +69,14 @@
     <pre><code>curl -X POST "https://api.asn1click.com/convert" \
   -H "X-Ref: _Cam_v2_3" -H "X-From: JER" -H "X-To: UPER" \
   --data @cam.json</code></pre>
+    <h4>Base64 in, Base64 out</h4>
+    <p>A UPER payload can be sent as Base64 instead of hex: valid hex is read as hex, anything else that decodes
+        as Base64 (standard or URL-safe, padding optional) as Base64; prefix it with <code>base64:</code> to be explicit.</p>
+    <pre><code>curl -X POST "https://api.asn1click.com/convert" \
+  -H "X-From: UPER" -H "X-To: UPER" -H "X-Binary: hex" \
+  --data "AgIAAATSAAAAWcoCFg2SnnEAAAAAADDUAAAAAAK2gAAAAoAD/wH/+AA="
+
+# → uper:0202000004d2…   (and -H "X-Binary: base64" turns hex into Base64)</code></pre>
 
     <h2 id="generate">Generate</h2>
     <h3><span class="method post">POST</span> <span class="path">/generate</span></h3>
@@ -83,6 +93,7 @@
     <pre><code>curl -X POST "https://api.asn1click.com/generate" \
   -H "X-Ref: _Cam_v2_3" -H "Content-Type: application/json" \
   --data '{"format":"UPER","content":"RANDOM"}'</code></pre>
+    <p>Add <code>-H "X-Binary: base64"</code> to get the UPER result as Base64.</p>
 
     <h2 id="diagnose">Diagnose</h2>
     <h3><span class="method post">POST</span> <span class="path">/diagnose</span></h3>
