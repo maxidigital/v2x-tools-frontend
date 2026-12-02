@@ -19,6 +19,12 @@ describe('detectFormat', () => {
     expect(detectFormat('02014ac3')).toBe('UPER');
   });
 
+  it('detects captured packets (GeoNetworking, IEEE 1609.2) as UPER', () => {
+    expect(detectFormat('12001a01038100400380')).toBe('UPER');
+    expect(detectFormat('03810040038056205002')).toBe('UPER');
+    expect(detectFormat('abc')).toBeNull();
+  });
+
   it('detects UPER / WER from explicit prefixes', () => {
     expect(detectFormat('uper:ff00')).toBe('UPER');
     expect(detectFormat('wer:ff00')).toBe('WER');

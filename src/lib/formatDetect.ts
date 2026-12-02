@@ -37,6 +37,9 @@ export function detectFormat(raw: string): Format | null {
   if (/^[0-9A-Fa-f]+$/.test(clean)) {
     if (input.toLowerCase().startsWith('wer:')) return 'WER';
     if (input.toLowerCase().startsWith('uper:') || clean.startsWith('02')) return 'UPER';
+    // any other whole bytes: a message with another header, or a captured packet (GeoNetworking 11/12…,
+    // IEEE 1609.2 0381…, Ethernet) that the hub unwraps (2026-12-02)
+    if (clean.length >= 8 && clean.length % 2 === 0) return 'UPER';
   }
 
   // Base64: forced, prefixed, or starting with an ITS header (protocolVersion 1-3)
