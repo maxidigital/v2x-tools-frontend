@@ -4,6 +4,13 @@
 
 ## 2026-12-02
 
+> **Encoding change in the standard mode (CPM, path prediction).** A list whose size is extensible and that is
+> constrained again with `WITH COMPONENT` is now encoded **without** an extension bit, as X.691 specifies (10.3.20,
+> with X.680 50.11) and as asn1c/Vanetza do. Until now the standard mode kept the bit, like asn1tools. It affects
+> every CPM 2.x (`ConstraintWrappedCpmContainers`) and `pathPredicted` in `PathPredicted2` (DENM 2.3.1, CAM 2.3.1
+> path prediction container). Payloads encoded before this date by asn1click in the standard mode decode in the
+> asn1tools way only; re-encode them. The asn1c mode is unchanged. Details: [asn1c vs. X.691](https://asn1click.com/blog/asn1c-vs-x691).
+
 - **Base64:** UPER and WER payloads can be pasted or sent as Base64 as well as hex, in the web tools, the API and the MCP. Valid hex is still read as hex; prefix with `base64:` to be explicit. Results can be returned as Base64: the **Hex / Base64** switch on a UPER result tab, `X-Binary: base64` in the API, `binary: "base64"` in the MCP's generate, modify and convert.
 
 ## 2026-11-29
