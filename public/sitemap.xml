@@ -1,21 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-        <loc>https://tools.asn1click.com/</loc>
-        <lastmod>2026-06-22</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>1.0</priority>
-    </url>
-    <url>
-        <loc>https://tools.asn1click.com/doc/</loc>
-        <lastmod>2026-06-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://tools.asn1click.com/contact.html</loc>
-        <lastmod>2026-06-22</lastmod>
-        <changefreq>yearly</changefreq>
-        <priority>0.3</priority>
-    </url>
+  <url><loc>https://tools.asn1click.com/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/web-tools.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/api.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/mcp.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/messages.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/faq.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/changelog.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/roadmap.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/doc/privacy.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://tools.asn1click.com/contact.html</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>
