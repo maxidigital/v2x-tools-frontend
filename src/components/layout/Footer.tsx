@@ -60,52 +60,10 @@ export function Footer() {
           stellt derzeit kein kommerzielles Angebot dar.
         </p>
       </LegalLink>
-      <LegalLink title="Privacy Policy">
-        <p>
-          <strong>Data Processing:</strong> V2X payloads are processed on our servers for decoding
-          purposes only.
-        </p>
-        <p>
-          <strong>What we do:</strong>
-        </p>
-        <ul>
-          <li>Process submitted payloads to provide decoding results</li>
-          <li>Temporarily store data in memory during processing</li>
-          <li>Return decoded results to your browser</li>
-        </ul>
-        <p>
-          <strong>What we don't do:</strong>
-        </p>
-        <ul>
-          <li>Store payloads permanently on our servers</li>
-          <li>Share data with third parties</li>
-          <li>Use data for any purpose other than decoding</li>
-          <li>Retain data after processing is complete</li>
-        </ul>
-        <p>
-          <strong>AI chat (Ask):</strong> what you type in the chat, and the input or result you send with a message,
-          is sent to an AI provider (OpenAI) to produce the answer; it is not used to train models. Do not use the
-          chat for confidential data: Convert and Generate never leave our servers.
-        </p>
-        <p>
-          <strong>Analytics:</strong> anonymous usage events (e.g. "conversion failed" with its error message,
-          which may quote a single field value), counted with Umami, which uses no cookies. No payloads.
-        </p>
-        <p>
-          <strong>Cookies and browser storage:</strong> only what the service needs: your sign-in session and your
-          preferences (e.g. the chat's output format). No tracking or advertising cookies.
-        </p>
-        <p>
-          <strong>Security:</strong> Data transmission is encrypted via HTTPS. Processing occurs in
-          isolated server environments. Contact: hello@v2xnow.de
-        </p>
-        <p>
-          Full policy (web tools, API and MCP):{' '}
-          <a href="/doc/privacy.html" target="_blank" rel="noreferrer" className="text-primary hover:underline">
-            tools.asn1click.com/doc/privacy.html
-          </a>
-        </p>
-      </LegalLink>
+      {/* One policy for web tools, API and MCP: the doc page (the Claude connectors directory links it too). */}
+      <a className="transition-colors hover:text-foreground" href="/doc/privacy.html" target="_blank" rel="noreferrer">
+        Privacy Policy
+      </a>
       <LegalLink title="Terms of Use & Disclaimer">
         <p className="text-center font-bold text-destructive">USE AT YOUR OWN RISK</p>
         <p>This tool is provided "as is" without any warranties or guarantees.</p>
