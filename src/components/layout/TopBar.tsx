@@ -82,7 +82,7 @@ function NotifyButton() {
         </Button>
       </TooltipTrigger>
       <TooltipContent>
-        {joined ? "You're on the list" : 'Get notified when the site is fully ready'}
+        {joined ? "You're on the list" : 'Get an email when something new ships'}
       </TooltipContent>
     </Tooltip>
   );

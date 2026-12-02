@@ -5,7 +5,7 @@ export type InputMode = 'paste' | 'generate' | 'ask';
 interface UiState {
   inputMode: InputMode;
   setInputMode: (m: InputMode) => void;
-  /** Welcome / waitlist dialog: opened on entry, or again from the footer link. */
+  /** Updates sign-up dialog, opened from the bell in the TopBar. */
   welcomeOpen: boolean;
   setWelcomeOpen: (open: boolean) => void;
   /** The visitor left their email on this browser: the footer link goes away. */

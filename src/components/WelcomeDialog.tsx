@@ -15,18 +15,8 @@ import { analytics } from '@/services/analytics';
 import { useAuth } from '@/stores/useAuthStore';
 import { useUiStore } from '@/stores/useUiStore';
 
-/** Set once the visitor leaves their email: the screen never shows again on this browser. */
+/** Set once the visitor leaves their email (also read by useUiStore and WaitlistNudge). */
 const JOINED_KEY = 'v2x-waitlist-joined';
-/** Set when the visitor closes it: no repeat within the same tab session, back on the next visit. */
-const SEEN_KEY = 'v2x-welcome-seen';
-
-function read(storage: () => Storage, key: string): boolean {
-  try {
-    return storage().getItem(key) != null;
-  } catch {
-    return false;
-  }
-}
 
 function write(storage: () => Storage, key: string): void {
   try {
@@ -37,14 +27,11 @@ function write(storage: () => Storage, key: string): void {
 }
 
 /**
- * Welcome screen in front of the app on entry: a thank-you note plus an email field for the waitlist.
- * Waits for the session check (the silent-SSO bounce would otherwise flash it), and skips signed-in users.
+ * Updates sign-up dialog, opened from the bell in the TopBar. Since 2026-12-02 it no longer opens on entry:
+ * the ask moved to a strip under the first result (WaitlistNudge), after the tool has proven useful.
  */
 export function WelcomeDialog() {
-  const { ready, isAuthenticated, user } = useAuth();
-  const [wanted] = useState(
-    () => !read(() => localStorage, JOINED_KEY) && !read(() => sessionStorage, SEEN_KEY)
-  );
+  const { user } = useAuth();
   const open = useUiStore((s) => s.welcomeOpen);
   const setOpen = useUiStore((s) => s.setWelcomeOpen);
   const setWaitlistJoined = useUiStore((s) => s.setWaitlistJoined);
@@ -60,15 +47,7 @@ export function WelcomeDialog() {
     if (open && user?.email) setEmail((e) => e || user.email!);
   }, [open, user?.email]);
 
-  useEffect(() => {
-    if (wanted && ready && !isAuthenticated) {
-      setOpen(true);
-      analytics.waitlistShown('entry');
-    }
-  }, [wanted, ready, isAuthenticated, setOpen]);
-
   function close() {
-    write(() => sessionStorage, SEEN_KEY);
     if (!joined) analytics.waitlistDismissed();
     setOpen(false);
   }
@@ -98,11 +77,10 @@ export function WelcomeDialog() {
       {/* A stray click outside must not throw the form away: only the buttons, X or Esc close it. */}
       <DialogContent className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
-          <DialogTitle>Thanks for your interest in asn1click!</DialogTitle>
+          <DialogTitle>Get asn1click updates</DialogTitle>
           <DialogDescription className="pt-1 leading-relaxed">
-            We're working tirelessly to deliver the best possible user experience. We apologize for not
-            being able to answer every message. Leave us your email and we'll let you know as soon as the
-            site is fully functional.
+            An email when something new ships: new message types and versions, API and MCP features.
+            Only then, no newsletter.
           </DialogDescription>
           <p className="pt-1 text-xs text-muted-foreground">
             New here? Read the{' '}
@@ -121,7 +99,7 @@ export function WelcomeDialog() {
           <div className="flex flex-col gap-3">
             <p className="flex items-center gap-2 text-sm">
               <CheckCircle2 className="h-4 w-4 text-green-500" />
-              Thank you! We'll be in touch.
+              Thanks! We'll email you when something new ships.
             </p>
             <Button onClick={close}>Continue to the tool</Button>
           </div>

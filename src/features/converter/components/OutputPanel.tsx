@@ -5,6 +5,7 @@ import { useReloadGuard } from '@/hooks/useReloadGuard';
 import { ResultTabs } from './ResultTabs';
 import { ResultTabView } from './ResultTabView';
 import { OutputToolbar } from './OutputToolbar';
+import { WaitlistNudge } from '@/components/WaitlistNudge';
 
 function EmptyState() {
   return (
@@ -17,7 +18,7 @@ function EmptyState() {
 }
 
 export function OutputPanel() {
-  const { tabs, activeTabId } = useConverterStore();
+  const { tabs, activeTabId, lastAdded } = useConverterStore();
   const fontSize = useFontSize();
   useReloadGuard(tabs.length > 0);
 
@@ -36,6 +37,8 @@ export function OutputPanel() {
       <div className="min-h-0 flex-1">
         <ResultTabView tab={activeTab} fontSize={fontSize.size} />
       </div>
+      {/* Only after a result produced in this visit (not tabs restored from a previous one). */}
+      {lastAdded && <WaitlistNudge />}
     </div>
   );
 }
