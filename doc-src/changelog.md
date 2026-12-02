@@ -12,6 +12,7 @@
 > decode the same way: re-encode them. The asn1c mode is unchanged. Details: [asn1c vs. X.691](https://asn1click.com/blog/asn1c-vs-x691).
 
 - **Base64:** UPER and WER payloads can be pasted or sent as Base64 as well as hex, in the web tools, the API and the MCP. Valid hex is still read as hex; prefix with `base64:` to be explicit. Results can be returned as Base64: the **Hex / Base64** switch on a UPER result tab, `X-Binary: base64` in the API, `binary: "base64"` in the MCP's generate, modify and convert.
+- **Captured packets:** a UPER payload can be a whole packet as captured (Wireshark, Vanetza, an RSU log): asn1click takes off the Ethernet or 802.11 LLC header, GeoNetworking, the IEEE 1609.2 / ETSI TS 103 097 security envelope (unsecured or signed; the signature is not verified, encrypted packets cannot be opened) and BTP, and reads the CAM, DENM… inside. The result says what was removed: next to the result in the web tools, `X-Unwrapped` in the API, `unwrapped` in the MCP.
 
 ## 2026-11-29
 

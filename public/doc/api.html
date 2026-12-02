@@ -46,7 +46,9 @@
     <h3>Which definition was used</h3>
     <p>Responses carry <code>X-Resolved-Ref</code> (e.g. <code>_cam_v2_3:CAM</code>), <code>X-Resolved-Message</code>
        (<code>_Cam_v2_3</code>), <code>X-Auto-Detected</code> (<code>true</code>/<code>false</code>) and
-       <code>X-Compat</code>.</p>
+       <code>X-Compat</code>. A UPER body may be a whole captured packet (Ethernet or 802.11 LLC, GeoNetworking,
+       IEEE 1609.2 unsecured or signed, BTP): the message inside is used, and <code>X-Unwrapped</code> lists the
+       layers taken off, e.g. <code>GeoNetworking (SHB); IEEE 1609.2 signed (psid 36); BTP-B port 2001 (CAM)</code>.</p>
 
     <h2 id="convert">Convert</h2>
     <h3><span class="method post">POST</span> <span class="path">/convert</span></h3>

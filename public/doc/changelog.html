@@ -22,6 +22,7 @@
 
     <ul>
         <li><strong>Base64:</strong> UPER and WER payloads can be pasted or sent as Base64 as well as hex, in the web tools, the API and the MCP. Valid hex is still read as hex; prefix with <code>base64:</code> to be explicit. Results can be returned as Base64: the <strong>Hex / Base64</strong> switch on a UPER result tab, <code>X-Binary: base64</code> in the API, <code>binary: "base64"</code> in the MCP's generate, modify and convert.</li>
+        <li><strong>Captured packets:</strong> a UPER payload can be a whole packet as captured (Wireshark, Vanetza, an RSU log): asn1click takes off the Ethernet or 802.11 LLC header, GeoNetworking, the IEEE 1609.2 / ETSI TS 103 097 security envelope (unsecured or signed; the signature is not verified, encrypted packets cannot be opened) and BTP, and reads the CAM, DENM… inside. The result says what was removed: next to the result in the web tools, <code>X-Unwrapped</code> in the API, <code>unwrapped</code> in the MCP.</li>
     </ul>
 
     <h2 id="2026-11-29">2026-11-29</h2>

@@ -19,6 +19,9 @@ export function ResolvedLabel({ info }: ResultInfoProps) {
         <span className="font-mono"> ({info.resolvedRef})</span>
       )}
       {info.compat === 'asn1c' && <span> · asn1c / Vanetza rules</span>}
+      {info.unwrapped && (
+        <span title={info.unwrapped.split('; ').join('\n')}> · unwrapped from {info.unwrapped.split('; ').join(' › ')}</span>
+      )}
     </span>
   );
 }

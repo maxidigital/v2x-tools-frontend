@@ -61,6 +61,8 @@ export interface ResolvedInfo {
   resolvedMessage?: string;
   autoDetected: boolean;
   compat?: Compat;
+  /** The capture layers taken off a pasted packet (X-Unwrapped), e.g. "GeoNetworking (SHB); IEEE 1609.2 signed (psid 36); BTP-B port 2001 (CAM)". */
+  unwrapped?: string;
 }
 
 /** GET /api/messages/versions: one row per V2X header identity ("2v2" = messageId v protocolVersion). */

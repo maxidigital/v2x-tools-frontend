@@ -63,6 +63,7 @@ function resolvedInfo(res: Response): ResolvedInfo {
     resolvedMessage: res.headers.get('X-Resolved-Message') ?? undefined,
     autoDetected: res.headers.get('X-Auto-Detected') === 'true',
     compat: c === 'asn1c' || c === 'standard' ? c : undefined,
+    unwrapped: res.headers.get('X-Unwrapped') ?? undefined,
   };
 }
 
