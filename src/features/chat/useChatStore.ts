@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { reportActivity } from '@/services/activity';
 import { FORMATS, type Format } from '@/types';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useConverterStore } from '@/stores/useConverterStore';
@@ -239,6 +240,7 @@ export const useChatStore = create<ChatState>((set, get) => {
             break;
           case 'tool_result': {
             const r = ev as unknown as ToolResult;
+            reportActivity('chat', { tool: r.name, error: r.error ? toolErrorText(r.error) : undefined });
             const tab = r.error ? null : tabFromToolResult(r);
             let tabId: string | undefined;
             if (tab) {

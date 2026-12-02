@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { convert, HubError } from '@/services/hubClient';
 import { analytics, type ConversionMeta } from '@/services/analytics';
+import { reportActivity } from '@/services/activity';
 import { hexByteLength } from '@/lib/formatDetect';
 import { stripComments, withOrigin } from '@/lib/comments';
 import { useConverterStore } from '@/stores/useConverterStore';
@@ -48,6 +49,7 @@ export function useConvert() {
       const origin = { op: 'convert' as const, ref: ref.trim() || undefined, from: inputFormat, to: outputFormat, compat };
       addTab({ format: outputFormat, content: result.text, originalInput: withOrigin(origin, typed), info: result.info });
       analytics.conversionSuccess({ ...meta, message: result.info.resolvedMessage });
+      reportActivity('convert', { ...meta, message: result.info.resolvedMessage });
     } catch (err) {
       const message = err instanceof HubError ? err.message : 'Conversion failed';
       toast.error(message, {
@@ -62,6 +64,7 @@ export function useConvert() {
       });
       analytics.conversionFailed(meta);
       analytics.conversionError(message);
+      reportActivity('convert_failed', { ...meta, error: message });
     } finally {
       setLoading(false);
     }

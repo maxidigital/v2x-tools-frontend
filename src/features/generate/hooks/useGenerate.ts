@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { generate, HubError } from '@/services/hubClient';
 import { analytics } from '@/services/analytics';
+import { reportActivity } from '@/services/activity';
 import { useConverterStore } from '@/stores/useConverterStore';
 import type { Format, GenerateContent } from '@/types';
 
@@ -27,10 +28,12 @@ export function useGenerate() {
       setRef(opts.ref);
       toast.success('Sample payload generated');
       analytics.generateSuccess(opts.ref, opts.format);
+      reportActivity('generate', { ref: opts.ref, format: opts.format });
     } catch (err) {
       const message = err instanceof HubError ? err.message : 'Generation failed';
       toast.error(message);
       analytics.generateFailed(opts.ref, message);
+      reportActivity('generate_failed', { ref: opts.ref, format: opts.format, error: message });
     } finally {
       setLoading(false);
     }
