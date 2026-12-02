@@ -17,7 +17,7 @@
     <nav class="nav"><a href="/doc/">Overview</a> <a href="/doc/web-tools.html">Web tools</a> <a href="/doc/messages.html">Building messages</a> <a href="/doc/mcp.html" class="active">AI assistants (MCP)</a> <a href="/doc/api.html">API reference</a> <a href="/doc/faq.html">FAQ</a> <a href="/doc/changelog.html">What's new</a> <a href="/doc/roadmap.html">Roadmap</a></nav>
 
     <p>asn1click is an MCP server: AI assistants that speak the Model Context Protocol (Claude, Cursor, and others)
-       can decode, encode, generate and explain V2X messages with it.</p>
+       can read, create, modify, convert and debug V2X messages with it.</p>
 
     <h2 id="connect">Connect</h2>
     <p>Server URL (Streamable HTTP, no sign-in needed):</p>
@@ -42,13 +42,17 @@
     <h2 id="tools">Tools</h2>
     <table>
         <tr><th>Tool</th><th>What it does</th></tr>
-        <tr><td><code>decode</code></td><td>UPER/WER hex to JSON or XML; auto-detects ETSI messages from their header.</td></tr>
-        <tr><td><code>encode</code></td><td>JSON/XML to UPER/WER.</td></tr>
-        <tr><td><code>convert</code></td><td>Between any two encodings.</td></tr>
-        <tr><td><code>generate</code></td><td>A sample message: <code>MINIMAL</code>, <code>RANDOM</code> or <code>FULL</code>,
-            plus <code>set</code> lines (<a href="/doc/messages.html">Building messages</a>).</td></tr>
-        <tr><td><code>validate</code></td><td>Checks a JSON/XML message against its type without changing its format.</td></tr>
+        <tr><td><code>describe</code></td><td>What a message type is, what changed in its version, and the fields you can set
+            (with units and values). Assistants call it first.</td></tr>
+        <tr><td><code>read</code></td><td>What a message says, in physical values with units and names (speed in km/h,
+            positions in degrees…); auto-detects ETSI messages from their header.</td></tr>
+        <tr><td><code>generate</code></td><td>Creates a message: <code>minimal</code>, <code>random</code> or <code>full</code>,
+            plus <code>set</code> commands such as <code>speed=50 km/h</code> (<a href="/doc/messages.html">Building messages</a>).</td></tr>
+        <tr><td><code>modify</code></td><td>Changes fields of an existing message and returns it in the same format; the rest stays as it was.</td></tr>
+        <tr><td><code>convert</code></td><td>Between UPER, WER (hex) and JER, XER (JSON, XML).</td></tr>
+        <tr><td><code>validate</code></td><td>Checks a message against its type without changing its format.</td></tr>
         <tr><td><code>diagnose</code></td><td>Bit-by-bit breakdown of a UPER payload; for a broken one, where it breaks.</td></tr>
+        <tr><td><code>find_paths</code></td><td>Where a field or a CHOICE alternative is in a message: the exact paths to set.</td></tr>
         <tr><td><code>list_messages</code>, <code>list_message_versions</code>, <code>list_modules</code></td><td>What exists,
             and which version auto-detect uses.</td></tr>
         <tr><td><code>search_elements</code>, <code>get_element</code></td><td>Find and read ASN.1 type definitions.</td></tr>
