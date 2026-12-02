@@ -174,7 +174,7 @@ def convert(md, title, subtitle, active, description, toc, roadmap=False):
 """ + intro + toc_html + "\n\n".join(body) + """
 
     <footer>
-        asn1click — <a href="/">Web tools</a> · <a href="https://asn1click.com">asn1click.com</a> · a product of <a href="https://v2xnow.de">v2xnow.de</a> · Hosted in the EU.
+        asn1click — <a href="/">Web tools</a> · <a href="https://asn1click.com">asn1click.com</a> · a product of <a href="https://v2xnow.de">v2xnow.de</a> · <a href="/doc/privacy.html">Privacy</a> · Hosted in the EU.
     </footer>
 </div>""" + (ROADMAP_JS if roadmap else "") + """
 </body>

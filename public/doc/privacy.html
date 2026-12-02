@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy policy — asn1click docs</title>
+    <meta name="description" content="What asn1click (web tools, API and MCP server) does with your data.">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/doc/doc.css">
+    <script defer src="https://cloud.umami.is/script.js" data-exclude-hash="true" data-domains="asn1click.com,tools.asn1click.com,app.asn1click.com,asn1click.de" data-website-id="18b30b9d-90d2-4f01-9668-36985baa91c3"></script>
+</head>
+<body>
+<div class="container">
+    <div class="wordmark">asn1click <span>docs</span></div>
+    <div class="subtitle">Privacy policy</div>
+    <nav class="nav"><a href="/doc/">Overview</a> <a href="/doc/web-tools.html">Web tools</a> <a href="/doc/messages.html">Building messages</a> <a href="/doc/mcp.html">AI assistants (MCP)</a> <a href="/doc/api.html">API reference</a> <a href="/doc/faq.html">FAQ</a> <a href="/doc/changelog.html">What's new</a> <a href="/doc/roadmap.html">Roadmap</a></nav>
+
+    <p>This policy covers asn1click: the <a href="/">Web tools</a> (tools.asn1click.com), the API
+       (api.asn1click.com), the MCP server for AI assistants (mcp.asn1click.com) and the account app
+       (app.asn1click.com). Last updated: 2 December 2026.</p>
+    <p><strong>Who is responsible:</strong> v2xnow.de, see the <a href="https://asn1click.com/impressum">Impressum</a>.
+       Contact for anything about your data: <a href="mailto:hello@v2xnow.de">hello@v2xnow.de</a>.</p>
+
+    <h2 id="payloads">The messages you send</h2>
+    <p>Payloads and messages you convert, generate, read, validate or diagnose, through the web tools, the API or the
+       MCP server, are processed in memory to produce the answer and are <strong>not stored</strong>: no database, no
+       logs of the content. They are not shared with anyone and not used for anything else.</p>
+    <p><strong>MCP:</strong> when you use asn1click from an AI assistant (Claude, Cursor…), your assistant and its
+       provider see the payloads and the answers, under their own terms. For confidential data use the Web tools or the API.</p>
+    <p><strong>AI chat (Ask mode of the Web tools):</strong> what you type in the chat, and the input or result you
+       send with a message, goes to OpenAI to produce the answer, with storage turned off on our side of the request
+       (<code>store: false</code>); OpenAI does not use API data to train models. Convert and Generate never leave our servers.</p>
+
+    <h2 id="usage">Usage information</h2>
+    <ul>
+        <li><strong>Analytics (web pages):</strong> anonymous page views and events (for example "conversion failed"
+            with its error message, which may quote a single field value), counted with
+            <a href="https://umami.is">Umami</a>, hosted in the EU. No cookies, no payloads, no cross-site tracking.</li>
+        <li><strong>Usage notifications to the operator:</strong> when someone gets a result (web, API or MCP), the
+            developer receives a short notification, delivered through Telegram, with the kind of operation, the formats,
+            the message type and version, the error text if it failed, the country (from the IP, not the IP itself) and,
+            for MCP, the client's name (User-Agent). Never the payload.</li>
+        <li><strong>Limits and abuse protection:</strong> IP addresses are kept in memory for at most a day to apply
+            rate limits (for example the anonymous chat quota), and are gone on every restart.</li>
+        <li><strong>Hosting logs:</strong> our hosting provider keeps technical request logs (time, path, status) for a
+            limited time; they do not contain payloads.</li>
+    </ul>
+
+    <h2 id="account">If you sign in</h2>
+    <p>Sign-in is optional (Google or GitHub). We store your email address, display name, profile picture URL and
+       sign-in provider, plus what you save in your account (your own message definitions and preferences). You can
+       ask us to delete your account and its data at any time.</p>
+
+    <h2 id="forms">Forms</h2>
+    <ul>
+        <li><strong>Contact form:</strong> name, email and message are sent to the developer (Telegram) to answer you.
+            Spam protection by Cloudflare Turnstile.</li>
+        <li><strong>Updates / waitlist and roadmap "interested":</strong> your email, stored to tell you when something
+            ships. Ask us and we delete it.</li>
+        <li><strong>Feedback from an AI assistant</strong> (<code>send_feedback</code>): the text your assistant shows
+            you before sending, delivered to the developer.</li>
+    </ul>
+
+    <h2 id="cookies">Cookies and browser storage</h2>
+    <p>Only what the service needs: your sign-in session and your preferences (theme, encoding mode, chat output
+       format, whether you closed the updates box). No tracking or advertising cookies.</p>
+
+    <h2 id="providers">Service providers</h2>
+    <p>Railway (hosting, EU region), Cloudflare (network, Turnstile), OpenAI (AI chat only), Umami (analytics),
+       Telegram (notifications to the developer), Google and GitHub (only if you sign in with them), Google Fonts
+       (fonts of the web pages).</p>
+
+    <h2 id="rights">Your rights</h2>
+    <p>Under the GDPR you can ask for access to, correction or deletion of your data, restrict or object to its
+       processing, and take it with you. Write to <a href="mailto:hello@v2xnow.de">hello@v2xnow.de</a>. You can also
+       complain to a data protection authority.</p>
+
+    <footer>
+        asn1click — <a href="/">Web tools</a> · <a href="https://asn1click.com">asn1click.com</a> · a product of <a href="https://v2xnow.de">v2xnow.de</a> · <a href="/doc/privacy.html">Privacy</a> · Hosted in the EU.
+    </footer>
+</div>
+</body>
+</html>

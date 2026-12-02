@@ -99,6 +99,12 @@ export function Footer() {
           <strong>Security:</strong> Data transmission is encrypted via HTTPS. Processing occurs in
           isolated server environments. Contact: hello@v2xnow.de
         </p>
+        <p>
+          Full policy (web tools, API and MCP):{' '}
+          <a href="/doc/privacy.html" target="_blank" rel="noreferrer" className="text-primary hover:underline">
+            tools.asn1click.com/doc/privacy.html
+          </a>
+        </p>
       </LegalLink>
       <LegalLink title="Terms of Use & Disclaimer">
         <p className="text-center font-bold text-destructive">USE AT YOUR OWN RISK</p>
