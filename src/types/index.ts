@@ -44,9 +44,9 @@ export const MESSAGE_TYPES: MessageType[] = [
 ];
 
 /**
- * Encoding rules. `standard` = X.691 as written (ObjSys, asn1tools). `asn1c` = like asn1c-based stacks
- * (Vanetza), which depart from X.691 in a few constraints (CPM container list, CAM extension containers,
- * PathPredicted…). Sent as the hub's X-Compat header.
+ * Encoding rules. `standard` = X.691 as written. `asn1c` = like asn1c-based stacks (Vanetza), which depart from
+ * X.691 in a few constraints (extension additions such as PathPredicted, CAM extension container ids).
+ * Sent as the hub's X-Compat header.
  */
 export type Compat = 'standard' | 'asn1c';
 

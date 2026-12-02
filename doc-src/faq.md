@@ -39,7 +39,7 @@ On 2026-11-24 JER and XER were changed to follow the standards: enumerations by 
 ## Interoperability
 
 ### Why can my result differ from Vanetza or other asn1c-based stacks?
-asn1c departs from X.691 in a few places: it merges extension additions into the root of some constraints (e.g. `PathPredicted`, `DeltaPositions`), drops SIZE extensibility after `WITH COMPONENT`, and drops the extension bit of some open-type ids (CAM 2.3.1 extension containers). asn1click follows X.691 by default, like Objective Systems and asn1tools. Choose **asn1c / Vanetza** in the rules selector (API: `X-Compat: asn1c`) to get byte-identical output with those stacks. See [Web tools](https://tools.asn1click.com/doc/web-tools.html) and the [API reference](https://tools.asn1click.com/doc/api.html).
+asn1c departs from X.691 in a few places: it merges extension additions into the root of some constraints (e.g. `PathPredicted`, `DeltaPositions`), and drops the extension bit of some open-type ids (CAM 2.3.1 extension containers). asn1click follows X.691 by default. (Where asn1c follows X.691 and asn1tools does not, as with SIZE extensibility after `WITH COMPONENT` in the CPM, both modes follow X.691.) Choose **asn1c / Vanetza** in the rules selector (API: `X-Compat: asn1c`) to get byte-identical output with those stacks. See [Web tools](https://tools.asn1click.com/doc/web-tools.html) and the [API reference](https://tools.asn1click.com/doc/api.html).
 
 ### Can I paste a full captured packet (GeoNetworking + security header + BTP)?
 Not yet. Paste only the message itself (the bytes starting with the ITS PDU header). Unwrapping GeoNetworking, BTP and IEEE 1609.2 / TS 103 097 secured packets is on the [roadmap](./roadmap#full-captured-packets-oer-and-coer).

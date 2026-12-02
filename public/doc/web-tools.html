@@ -45,11 +45,11 @@
     <h2 id="rules">Encoding rules</h2>
     <p>The selector next to <em>to</em> chooses the rules:</p>
     <ul>
-        <li><strong>X.691 standard</strong> (default): as the standard says, like Objective Systems and asn1tools.</li>
+        <li><strong>X.691 standard</strong> (default): as the standard says.</li>
         <li><strong>asn1c / Vanetza</strong>: byte-identical with asn1c-based stacks. asn1c departs from X.691 in a few
-            constraints: it removes the SIZE extensibility after a <code>WITH COMPONENT</code> constraint, merges
-            extension additions into the root, and writes the id of an X.681 open type (CAM 2.3.1 extension
-            containers) without its extension bit.</li>
+            constraints: it merges extension additions into the root, and writes the id of an X.681 open type (CAM
+            2.3.1 extension containers) without its extension bit. (After a <code>WITH COMPONENT</code> constraint
+            both modes drop the SIZE extensibility: X.691 says so, and asn1c does it too.)</li>
     </ul>
     <p>If a payload from another stack does not decode, or decodes differently, try the other rules.</p>
 

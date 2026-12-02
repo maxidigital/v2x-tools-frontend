@@ -86,7 +86,7 @@
 
     <h3 id="why-can-my-result-differ-from-vanetza-or-other-asn1c-based-stacks">Why can my result differ from Vanetza or other asn1c-based stacks?</h3>
 
-    <p>asn1c departs from X.691 in a few places: it merges extension additions into the root of some constraints (e.g. <code>PathPredicted</code>, <code>DeltaPositions</code>), drops SIZE extensibility after <code>WITH COMPONENT</code>, and drops the extension bit of some open-type ids (CAM 2.3.1 extension containers). asn1click follows X.691 by default, like Objective Systems and asn1tools. Choose <strong>asn1c / Vanetza</strong> in the rules selector (API: <code>X-Compat: asn1c</code>) to get byte-identical output with those stacks. See <a href="/doc/web-tools.html">Web tools</a> and the <a href="/doc/api.html">API reference</a>.</p>
+    <p>asn1c departs from X.691 in a few places: it merges extension additions into the root of some constraints (e.g. <code>PathPredicted</code>, <code>DeltaPositions</code>), and drops the extension bit of some open-type ids (CAM 2.3.1 extension containers). asn1click follows X.691 by default. (Where asn1c follows X.691 and asn1tools does not, as with SIZE extensibility after <code>WITH COMPONENT</code> in the CPM, both modes follow X.691.) Choose <strong>asn1c / Vanetza</strong> in the rules selector (API: <code>X-Compat: asn1c</code>) to get byte-identical output with those stacks. See <a href="/doc/web-tools.html">Web tools</a> and the <a href="/doc/api.html">API reference</a>.</p>
 
     <h3 id="can-i-paste-a-full-captured-packet-geonetworking-security-header-btp">Can I paste a full captured packet (GeoNetworking + security header + BTP)?</h3>
 
