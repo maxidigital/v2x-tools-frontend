@@ -31,3 +31,6 @@ See what changed between two messages, and decode or convert many messages at on
 
 ### 3GPP messages
 RRC and NGAP: aligned PER (APER), X.691 fragmentation and the ASN.1 features that 3GPP specifications use.
+
+### BER and DER
+The Basic and Distinguished Encoding Rules, used by X.509 certificates, SNMP, LDAP and classic telecom protocols, next to UPER, APER and OER.
