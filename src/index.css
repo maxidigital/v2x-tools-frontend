@@ -102,3 +102,15 @@
 .tab-scrollbar::-webkit-scrollbar { height: 4px; }
 .tab-scrollbar::-webkit-scrollbar-thumb { background: hsl(var(--primary) / 0.6); }
 .tab-scrollbar::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
+/* Ask mode, chat alone (no results beside it): the asn1click landing's grid behind the chat. The grid sits in a
+   ::before behind the content (isolation keeps z-index -1 above the panel's own background); the radial mask
+   fades it towards the edges. */
+.chat-grid { position: relative; isolation: isolate; }
+.chat-grid::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(hsl(var(--foreground) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--foreground) / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+}

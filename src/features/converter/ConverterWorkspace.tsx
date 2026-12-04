@@ -49,7 +49,7 @@ export function ConverterWorkspace() {
         </div>
       );
     return (
-      <div className="min-h-0 flex-1 bg-chat">
+      <div className="min-h-0 flex-1 bg-chat chat-grid">
         <Suspense fallback={<PanelFallback />}>
           <ChatPanel />
         </Suspense>
@@ -60,7 +60,7 @@ export function ConverterWorkspace() {
   // Ask: the chat takes the whole width until a tool produces a result; then the results open beside it.
   if (inputMode === 'ask' && (!hasTabs || outputHidden)) {
     return (
-      <div className="min-h-0 flex-1 bg-chat">
+      <div className="min-h-0 flex-1 bg-chat chat-grid">
         <Suspense fallback={<PanelFallback />}>
           <ChatPanel />
         </Suspense>
