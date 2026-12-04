@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Binary, MessageSquare, Minus, Moon, Palette, Plus, Rows3, Sun } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { useConverterStore } from '@/stores/useConverterStore';
 import { useChatStore } from '@/features/chat/useChatStore';
 import { MessageVersionsTable } from '@/features/converter/components/VersionsDialog';
 import { COMPAT_OPTIONS, type Format } from '@/types';
+import type { SettingsSection } from '@/stores/useUiStore';
 
 /** The formats the chat can show generated messages in (same list as the chat's own selector). */
 const CHAT_FORMATS: { value: Format; label: string; hint: string; isDefault?: boolean }[] = [
@@ -17,7 +18,7 @@ const CHAT_FORMATS: { value: Format; label: string; hint: string; isDefault?: bo
   { value: 'UPER', label: 'UPER (hex)', hint: 'The bytes on the air' },
 ];
 
-type SectionId = 'theme' | 'chat' | 'conversion' | 'results';
+type SectionId = SettingsSection;
 
 const SECTIONS: { id: SectionId; label: string; saved: string; icon: ComponentType<{ className?: string }> }[] = [
   { id: 'theme', label: 'Theme', saved: 'Saved in this browser.', icon: Palette },
@@ -176,8 +177,19 @@ function ResultsSection() {
 }
 
 /** Settings of this browser, by section. (Account settings live in the account app.) */
-export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [section, setSection] = useState<SectionId>('theme');
+export function SettingsDialog({
+  open,
+  onOpenChange,
+  initialSection = 'theme',
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialSection?: SectionId;
+}) {
+  const [section, setSection] = useState<SectionId>(initialSection);
+  useEffect(() => {
+    if (open) setSection(initialSection);
+  }, [open, initialSection]);
   const current = SECTIONS.find((s) => s.id === section)!;
 
   return (

@@ -1,5 +1,32 @@
-import { useState } from 'react';
-import { Bell, Code2, FileCode2, LayoutGrid, LogIn, LogOut, Menu, Settings, Ticket, User } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import {
+  BookOpen,
+  Bell,
+  Bot,
+  Code2,
+  FileCode2,
+  FileInput,
+  GitBranch,
+  HelpCircle,
+  Home,
+  Info,
+  LifeBuoy,
+  LogIn,
+  LogOut,
+  Mail,
+  Map as MapIcon,
+  Menu,
+  Newspaper,
+  Plug,
+  Settings,
+  Shield,
+  Shuffle,
+  Sparkles,
+  Sparkle,
+  Ticket,
+  User,
+  UserCog,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -8,14 +35,19 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CHANGELOG_URL, FAQ_URL } from './Footer';
 import { ThemeToggle } from './ThemeToggle';
 import { RedeemDialog } from '@/components/auth/RedeemDialog';
 import { MyModulesDialog } from '@/features/modules/MyModulesDialog';
 import { analytics } from '@/services/analytics';
 import { useAuth, type Plan } from '@/stores/useAuthStore';
-import { useUiStore } from '@/stores/useUiStore';
+import { useUiStore, type InputMode } from '@/stores/useUiStore';
 import { allowNavigation } from '@/hooks/useReloadGuard';
 import { leaveApp } from '@/lib/leaveApp';
 
@@ -39,11 +71,11 @@ export function signIn() {
   leaveApp(`${CENTRAL_LOGIN_URL}?redirect=${encodeURIComponent(window.location.origin)}`, { preserve: true });
 }
 
-const ACCOUNT_LINKS = [
-  { href: `${APP_URL}/account`, label: 'Overview', icon: LayoutGrid },
-  { href: `${APP_URL}/account/profile`, label: 'Profile', icon: User },
-  { href: `${APP_URL}/account/settings`, label: 'Settings', icon: Settings },
-] as const;
+const BLOG_URL = import.meta.env.VITE_BLOG_URL ?? 'https://asn1click.com/blog';
+const ROADMAP_URL = '/doc/roadmap.html';
+const PRIVACY_URL = '/doc/privacy.html';
+const MCP_URL = '/doc/mcp.html';
+const CONTACT_URL = '/contact.html';
 
 const PLAN_BADGE: Record<Plan, { label: string; variant: 'default' | 'primary' | 'success' }> = {
   FREE: { label: 'Free', variant: 'default' },
@@ -89,14 +121,159 @@ function NotifyButton() {
   );
 }
 
-export function TopBar() {
+/** An external or docs link inside a menu (new tab). */
+function LinkItem({ href, icon: Icon, children }: { href: string; icon: typeof Home; children: ReactNode }) {
+  return (
+    <DropdownMenuItem asChild>
+      <a href={href} target="_blank" rel="noreferrer">
+        <Icon className="mr-2 h-4 w-4" />
+        {children}
+      </a>
+    </DropdownMenuItem>
+  );
+}
+
+/**
+ * Left ☰: shortcuts, like GitHub's navigation drawer. The web tools' modes (also in the rail) and the other
+ * asn1click places.
+ */
+function NavMenu() {
+  const setInputMode = useUiStore((s) => s.setInputMode);
+  const mode = (m: InputMode) => () => setInputMode(m);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="-ml-2" aria-label="Navigation">
+          <Menu />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuLabel>Web Tools</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={mode('ask')}>
+          <Sparkles className="mr-2 h-4 w-4" /> Ask AI
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={mode('paste')}>
+          <FileInput className="mr-2 h-4 w-4" /> Convert
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={mode('generate')}>
+          <Shuffle className="mr-2 h-4 w-4" /> Generate
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>asn1click</DropdownMenuLabel>
+        <LinkItem href={LANDING_URL} icon={Home}>Home</LinkItem>
+        <LinkItem href={API_URL} icon={Code2}>API</LinkItem>
+        <LinkItem href={MCP_URL} icon={Plug}>MCP for AI assistants</LinkItem>
+        <LinkItem href="/doc/" icon={BookOpen}>Docs</LinkItem>
+        <LinkItem href={BLOG_URL} icon={Newspaper}>Blog</LinkItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * Right: the user's menu, ordered like Claude's account menu: who you are; your things (modules, versions,
+ * settings, help); plan + learn more; account + log out. Anonymous visitors get the same menu (minus the
+ * account part) behind a plain user icon, next to Sign in.
+ */
+function UserMenu({ onModules, onRedeem }: { onModules: () => void; onRedeem: () => void }) {
   const { user, logout, isAuthenticated } = useAuth();
+  const openSettings = useUiStore((s) => s.openSettings);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          className="ml-1 grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-border bg-secondary text-secondary-foreground"
+          aria-label="User menu"
+        >
+          {user?.pictureUrl ? (
+            <img src={user.pictureUrl} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <User className="h-4 w-4" />
+          )}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        {isAuthenticated ? (
+          <div className="px-2 py-1.5">
+            <p className="truncate text-sm font-medium">{user?.displayName ?? user?.email}</p>
+            <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+            <div className="mt-1.5 flex items-center gap-1.5">
+              {user && <Badge variant={PLAN_BADGE[user.plan].variant}>{PLAN_BADGE[user.plan].label}</Badge>}
+              {user?.organization && (
+                <span className="truncate text-xs text-muted-foreground">{user.organization.name}</span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <DropdownMenuItem onSelect={signIn}>
+            <LogIn className="mr-2 h-4 w-4" /> Sign in
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={onModules}>
+          <FileCode2 className="mr-2 h-4 w-4" /> My modules
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => openSettings('conversion')}>
+          <GitBranch className="mr-2 h-4 w-4" /> Message versions
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => openSettings()}>
+          <Settings className="mr-2 h-4 w-4" /> Settings
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <LifeBuoy className="mr-2 h-4 w-4" /> Get help
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="w-48">
+            <LinkItem href={FAQ_URL} icon={HelpCircle}>FAQ</LinkItem>
+            <LinkItem href={CONTACT_URL} icon={Mail}>Contact us</LinkItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        {user?.plan === 'FREE' && (
+          <DropdownMenuItem onSelect={onRedeem}>
+            <Ticket className="mr-2 h-4 w-4" /> Redeem invite code
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Info className="mr-2 h-4 w-4" /> Learn more
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="w-48">
+            <LinkItem href="/doc/" icon={BookOpen}>Docs</LinkItem>
+            <LinkItem href={API_URL} icon={Code2}>API</LinkItem>
+            <LinkItem href={MCP_URL} icon={Bot}>MCP</LinkItem>
+            <LinkItem href={CHANGELOG_URL} icon={Sparkle}>What&apos;s new</LinkItem>
+            <LinkItem href={ROADMAP_URL} icon={MapIcon}>Roadmap</LinkItem>
+            <LinkItem href={PRIVACY_URL} icon={Shield}>Privacy</LinkItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        {isAuthenticated && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <a href={`${APP_URL}/account`} onClick={() => allowNavigation()}>
+                <UserCog className="mr-2 h-4 w-4" /> Account
+              </a>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => logout()}>
+              <LogOut className="mr-2 h-4 w-4" /> Log out
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function TopBar() {
+  const { isAuthenticated } = useAuth();
   const [redeemOpen, setRedeemOpen] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
       <div className="flex items-center gap-2.5">
+        <NavMenu />
         {/* Brand: the logo (kept) + the asn1click wordmark → product landing, then this tool's name. */}
         <a
           href={LANDING_URL}
@@ -119,87 +296,18 @@ export function TopBar() {
         <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
           <a href={API_URL} target="_blank" rel="noreferrer">API</a>
         </Button>
-        <Button variant="ghost" size="sm" asChild onClick={() => analytics.apiDocsClick()}>
+        <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex" onClick={() => analytics.apiDocsClick()}>
           <a href="/doc/" target="_blank" rel="noreferrer">Docs</a>
         </Button>
         <NotifyButton />
         <ThemeToggle />
-
-        {!isAuthenticated ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={signIn}
-            aria-label="Sign in"
-          >
+        {!isAuthenticated && (
+          <Button variant="outline" size="sm" onClick={signIn} aria-label="Sign in">
             <LogIn className="h-4 w-4" />
             <span className="hidden sm:inline">Sign in</span>
           </Button>
-        ) : (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="ml-1 grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-border bg-secondary text-secondary-foreground"
-                aria-label="Account menu"
-              >
-                {user?.pictureUrl ? (
-                  <img src={user.pictureUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <User className="h-4 w-4" />
-                )}
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60">
-              <div className="px-2 py-1.5">
-                <p className="truncate text-sm font-medium">{user?.displayName ?? user?.email}</p>
-                <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
-                <div className="mt-1.5 flex items-center gap-1.5">
-                  {user && (
-                    <Badge variant={PLAN_BADGE[user.plan].variant}>{PLAN_BADGE[user.plan].label}</Badge>
-                  )}
-                  {user?.organization && (
-                    <span className="truncate text-xs text-muted-foreground">{user.organization.name}</span>
-                  )}
-                </div>
-              </div>
-              <DropdownMenuSeparator />
-              {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (
-                <DropdownMenuItem key={href} asChild>
-                  <a href={href} onClick={() => allowNavigation()}>
-                    <Icon className="mr-2 h-4 w-4" />
-                    {label}
-                  </a>
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuSeparator />
-              {user?.plan === 'FREE' && (
-                <DropdownMenuItem onSelect={() => setRedeemOpen(true)}>
-                  <Ticket className="mr-2 h-4 w-4" />
-                  Redeem invite code
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onSelect={() => logout()}>
-                <LogOut className="mr-2 h-4 w-4" />
-                Log out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         )}
-
-        {/* Work menu (the avatar is for the account): the user's own things in the web tools. */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="ml-1" aria-label="Menu">
-              <Menu />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuItem onSelect={() => setModulesOpen(true)}>
-              <FileCode2 className="mr-2 h-4 w-4" />
-              My modules
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <UserMenu onModules={() => setModulesOpen(true)} onRedeem={() => setRedeemOpen(true)} />
       </nav>
 
       <RedeemDialog open={redeemOpen} onOpenChange={setRedeemOpen} />
