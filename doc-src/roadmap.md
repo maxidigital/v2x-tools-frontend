@@ -23,6 +23,9 @@ Build a sequence of messages, play it back and export it to PCAP. Import the mes
 ### Full captured packets, OER and COER
 Paste a whole packet (GeoNetworking, BTP, IEEE 1609.2 / ETSI TS 103 097 security header) and get the message inside. Includes the OER/COER encodings that the security headers use.
 
+### Self-hosted (Docker, on-premise)
+Run asn1click inside your own network, also air-gapped: the engine, the API and the web tools in one Docker image, with nothing sent outside. For companies whose data cannot leave their infrastructure.
+
 ### SAE J2735
 BSM, MAP, SPaT, TIM and the other J2735 messages, next to the ETSI ones.
 
