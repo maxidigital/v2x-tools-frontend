@@ -155,9 +155,9 @@ const DISPLAY_FORMATS: { value: Format; label: string }[] = [
 function FormatSelect({ value, onChange }: { value: Format; onChange: (f: Format) => void }) {
   return (
     <div className="ml-auto flex items-center gap-1.5" title="Messages the AI generates or edits are shown in this format">
-      <span className="text-muted-foreground">Format</span>
+      <span className="text-muted-foreground">Default output format</span>
       <Select value={value} onValueChange={(v) => onChange(v as Format)}>
-        <SelectTrigger className="h-7 w-[118px] text-xs" aria-label="Display format">
+        <SelectTrigger className="h-7 w-[118px] text-xs" aria-label="Default output format">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -200,9 +200,9 @@ function Composer({ big }: { big?: boolean }) {
 
   return (
     <div className="w-full space-y-1.5">
-      <div className="flex min-h-7 flex-wrap items-center gap-2 text-xs">
-        {summary &&
-          (sendInputResult ? (
+      {summary && (
+        <div className="flex min-h-7 flex-wrap items-center gap-2 text-xs">
+          {sendInputResult ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-2 py-0.5 text-primary">
               Sending {summary} with this message
               <button type="button" onClick={() => setSendInputResult(false)} aria-label="Don't send them">
@@ -217,9 +217,9 @@ function Composer({ big }: { big?: boolean }) {
             >
               + Send {summary} with this message
             </button>
-          ))}
-        <FormatSelect value={displayFormat} onChange={setDisplayFormat} />
-      </div>
+          )}
+        </div>
+      )}
       <div className="flex items-end gap-2 rounded-2xl border border-border bg-background p-2 focus-within:border-primary">
         <textarea
           id="chat-input"
@@ -240,6 +240,9 @@ function Composer({ big }: { big?: boolean }) {
             <ArrowUp />
           </Button>
         )}
+      </div>
+      <div className="flex text-xs">
+        <FormatSelect value={displayFormat} onChange={setDisplayFormat} />
       </div>
     </div>
   );
