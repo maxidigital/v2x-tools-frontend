@@ -44,7 +44,7 @@ import {
 import { CHANGELOG_URL, FAQ_URL } from './Footer';
 import { ThemeToggle } from './ThemeToggle';
 import { RedeemDialog } from '@/components/auth/RedeemDialog';
-import { MyModulesDialog } from '@/features/modules/MyModulesDialog';
+import { openDock } from '@/features/dock/dock';
 import { analytics } from '@/services/analytics';
 import { useAuth, type Plan } from '@/stores/useAuthStore';
 import { useUiStore, type InputMode } from '@/stores/useUiStore';
@@ -175,9 +175,8 @@ function NavMenu() {
  * settings, help); plan + learn more; account + log out. Anonymous visitors get the same menu (minus the
  * account part) behind a plain user icon, next to Sign in.
  */
-function UserMenu({ onModules, onRedeem }: { onModules: () => void; onRedeem: () => void }) {
+function UserMenu({ onRedeem }: { onRedeem: () => void }) {
   const { user, logout, isAuthenticated } = useAuth();
-  const openSettings = useUiStore((s) => s.openSettings);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -210,13 +209,13 @@ function UserMenu({ onModules, onRedeem }: { onModules: () => void; onRedeem: ()
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onModules}>
+        <DropdownMenuItem onSelect={() => openDock('modules')}>
           <FileCode2 className="mr-2 h-4 w-4" /> My modules
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => openSettings('conversion')}>
+        <DropdownMenuItem onSelect={() => openDock('settings', 'conversion')}>
           <GitBranch className="mr-2 h-4 w-4" /> Message versions
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => openSettings()}>
+        <DropdownMenuItem onSelect={() => openDock('settings')}>
           <Settings className="mr-2 h-4 w-4" /> Settings
         </DropdownMenuItem>
         <DropdownMenuSub>
@@ -268,7 +267,6 @@ function UserMenu({ onModules, onRedeem }: { onModules: () => void; onRedeem: ()
 export function TopBar() {
   const { isAuthenticated } = useAuth();
   const [redeemOpen, setRedeemOpen] = useState(false);
-  const [modulesOpen, setModulesOpen] = useState(false);
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
@@ -307,11 +305,10 @@ export function TopBar() {
             <span className="hidden sm:inline">Sign in</span>
           </Button>
         )}
-        <UserMenu onModules={() => setModulesOpen(true)} onRedeem={() => setRedeemOpen(true)} />
+        <UserMenu onRedeem={() => setRedeemOpen(true)} />
       </nav>
 
       <RedeemDialog open={redeemOpen} onOpenChange={setRedeemOpen} />
-      <MyModulesDialog open={modulesOpen} onOpenChange={setModulesOpen} />
     </header>
   );
 }

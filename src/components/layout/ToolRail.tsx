@@ -3,7 +3,8 @@ import { FileInput, Settings, Shuffle, Sparkles, TreePine } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useUiStore, type InputMode } from '@/stores/useUiStore';
-import { SettingsDialog } from './SettingsDialog';
+import { useChatStore } from '@/features/chat/useChatStore';
+import { openDock } from '@/features/dock/dock';
 
 interface RailButtonProps {
   icon: ComponentType<{ className?: string }>;
@@ -47,7 +48,8 @@ function RailButton({ icon: Icon, label, active, disabled, href, onClick }: Rail
 export function ToolRail() {
   const { inputMode, setInputMode } = useUiStore();
   const set = (m: InputMode) => () => setInputMode(m);
-  const { settingsOpen, settingsSection, openSettings, setSettingsOpen } = useUiStore();
+  const settingsShown = useUiStore((s) => s.dockActive === 'settings' && s.dockTools.includes('settings'));
+  const collapsed = useChatStore((s) => s.outputHidden);
 
   return (
     <aside className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border py-3">
@@ -57,9 +59,8 @@ export function ToolRail() {
       <div className="my-1 h-px w-6 bg-border" />
       <RailButton icon={TreePine} label="ASN.1 Explorer" disabled />
       <div className="mt-auto">
-        <RailButton icon={Settings} label="Settings" active={settingsOpen} onClick={() => openSettings()} />
+        <RailButton icon={Settings} label="Settings" active={settingsShown && !collapsed} onClick={() => openDock('settings')} />
       </div>
-      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} initialSection={settingsSection} />
     </aside>
   );
 }

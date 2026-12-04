@@ -1,6 +1,5 @@
-import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { Binary, MessageSquare, Minus, Moon, Palette, Plus, Rows3, Sun } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
+import { Binary, MessageSquare, Minus, Moon, Palette, Plus, Rows3, Settings as SettingsIcon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { setTheme, useTheme } from '@/hooks/useTheme';
@@ -176,52 +175,40 @@ function ResultsSection() {
   );
 }
 
-/** Settings of this browser, by section. (Account settings live in the account app.) */
-export function SettingsDialog({
-  open,
-  onOpenChange,
-  initialSection = 'theme',
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  initialSection?: SectionId;
-}) {
-  const [section, setSection] = useState<SectionId>(initialSection);
+/**
+ * Settings of this browser, as a right-hand panel (NetBeans-style tab): every section one below the other; it
+ * scrolls to `section` when that changes (e.g. "Message versions" in the user menu → conversion).
+ * (Account settings live in the account app.)
+ */
+export function SettingsPanel({ section }: { section: SectionId }) {
+  const refs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({});
   useEffect(() => {
-    if (open) setSection(initialSection);
-  }, [open, initialSection]);
-  const current = SECTIONS.find((s) => s.id === section)!;
+    refs.current[section]?.scrollIntoView({ block: 'start' });
+  }, [section]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[min(720px,calc(100vh-4rem))] max-w-4xl flex-col gap-0 overflow-hidden p-0 sm:flex-row">
-        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border p-3 sm:w-56 sm:flex-col sm:border-b-0 sm:border-r sm:p-4">
-          <DialogTitle className="hidden px-3 pb-3 text-base sm:block">Settings</DialogTitle>
-          {SECTIONS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setSection(id)}
-              className={cn(
-                'flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors',
-                section === id ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-              )}
-            >
-              <Icon className="h-4 w-4" /> {label}
-            </button>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-border px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <SettingsIcon className="h-3.5 w-3.5" /> Settings
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-2xl space-y-10 p-5">
+          {SECTIONS.map(({ id, label, saved, icon: Icon }) => (
+            <section key={id} ref={(el) => (refs.current[id] = el)} className="scroll-mt-4">
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <Icon className="h-4 w-4 text-primary" /> {label}
+              </h2>
+              <p className="mb-5 text-xs text-muted-foreground">{saved}</p>
+              <div className="space-y-6">
+                {id === 'theme' && <ThemeSection />}
+                {id === 'chat' && <ChatSection />}
+                {id === 'conversion' && <ConversionSection />}
+                {id === 'results' && <ResultsSection />}
+              </div>
+            </section>
           ))}
-        </nav>
-        <div className="min-h-0 flex-1 overflow-y-auto p-6 sm:p-8">
-          <h2 className="text-lg font-semibold">{current.label}</h2>
-          <DialogDescription className="mb-6">{current.saved}</DialogDescription>
-          <div className="space-y-6">
-            {section === 'theme' && <ThemeSection />}
-            {section === 'chat' && <ChatSection />}
-            {section === 'conversion' && <ConversionSection />}
-            {section === 'results' && <ResultsSection />}
-          </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }

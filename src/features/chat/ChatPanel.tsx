@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { useConverterStore } from '@/stores/useConverterStore';
 import { useUiStore } from '@/stores/useUiStore';
 import { ChatMarkdown, splitSuggestions } from './ChatMarkdown';
+import { showResults } from '@/features/dock/dock';
 import { useChatStore, type ChatMessage } from './useChatStore';
 import { inputResultSummary } from './inputResult';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -22,8 +23,7 @@ const SUGGESTIONS = [
 ];
 
 function openResult(tabId: string) {
-  useChatStore.getState().setOutputHidden(false);
-  useChatStore.getState().setMobileResults(true);
+  showResults();
   useConverterStore.getState().setActiveTab(tabId);
 }
 
