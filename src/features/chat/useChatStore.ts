@@ -5,12 +5,14 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { useConverterStore } from '@/stores/useConverterStore';
 import { useUiStore } from '@/stores/useUiStore';
 import { inputResultBlock, inputResultSummary } from './inputResult';
-import { tabFromToolResult, toolErrorText, type ToolResult } from './toolResults';
+import { tabFromToolResult, toolErrorText, toolsUsedLine, type ToolResult } from './toolResults';
 
 /** A tool the model called during an answer; tabId = the result tab it opened (if any). */
 export interface ToolCall {
   name: string;
   done: boolean;
+  /** The arguments the model called it with (sent back in the history as a [tools used: …] line). */
+  args?: Record<string, unknown> | null;
   error?: string;
   tabId?: string;
 }
@@ -182,7 +184,7 @@ export const useChatStore = create<ChatState>((set, get) => {
             displayFormat: get().displayFormat,
             messages: history
               .filter((m) => m.role === 'user' || m.content)
-              .map((m) => ({ role: m.role, content: m.role === 'user' ? (m.sent ?? m.content) : m.content })),
+              .map((m) => ({ role: m.role, content: m.role === 'user' ? (m.sent ?? m.content) : m.content + toolsUsedLine(m.tools) })),
           }),
           signal: controller.signal,
         });
@@ -250,7 +252,7 @@ export const useChatStore = create<ChatState>((set, get) => {
             patchLast((m) => {
               const tools = (m.tools ?? []).slice();
               const i = tools.findIndex((t) => t.name === r.name && !t.done);
-              const call: ToolCall = { name: r.name, done: true, error: r.error ? toolErrorText(r.error) : undefined, tabId };
+              const call: ToolCall = { name: r.name, args: r.args, done: true, error: r.error ? toolErrorText(r.error) : undefined, tabId };
               if (i >= 0) tools[i] = call;
               else tools.push(call);
               return { ...m, tools };

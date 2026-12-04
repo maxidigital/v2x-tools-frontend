@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { tabFromToolResult, toolErrorText } from './toolResults';
+import { tabFromToolResult, toolErrorText, toolsUsedLine } from './toolResults';
 
 // The MCP answers with a JSON envelope (APL step 4).
 
@@ -68,4 +68,16 @@ test('a failed envelope as a tool error becomes a readable line', () => {
   expect(toolErrorText(e)).toBe('Cannot decode UPER at header.stationId (bit 19)');
   expect(toolErrorText(JSON.stringify({ error: 'APL errors', errors: [{ line: 1, message: 'unknown path foo' }] }))).toBe('APL errors\nunknown path foo');
   expect(toolErrorText('timeout')).toBe('timeout');
+});
+
+test('toolsUsedLine lists the calls and their arguments, long values cut', () => {
+  expect(toolsUsedLine([])).toBe('');
+  const line = toolsUsedLine([
+    { name: 'describe', done: true, args: { ref: 'CAM' } },
+    { name: 'generate', done: true, args: { ref: 'CAM', create: 'minimal', to: 'UPER', apl: ['speed=50 km/h'], show: null } },
+    { name: 'convert', done: true, args: { payload: 'a'.repeat(400) }, error: 'bad hex' },
+  ]);
+  expect(line).toContain('[tools used: describe(ref=CAM); generate(ref=CAM, create=minimal, to=UPER, apl=["speed=50 km/h"]);');
+  expect(line).toContain('…) failed]');
+  expect(line.startsWith('\n\n')).toBe(true);
 });

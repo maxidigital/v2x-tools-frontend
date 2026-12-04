@@ -169,3 +169,26 @@ export function toolErrorText(error: string): string {
     return error;
   }
 }
+
+/** Longest argument value repeated in the history (payloads can be long; the model needs the commands, not them). */
+const MAX_ARG = 300;
+
+/**
+ * The model only gets the texts of earlier answers, not its tool calls: this line tells it which calls it made and
+ * with what (not their results), so "another one" or "the same at 80 km/h" repeat the call without describing the
+ * type again. Empty when the answer used no tools.
+ */
+export function toolsUsedLine(tools?: { name: string; done: boolean; args?: Record<string, unknown> | null; error?: string }[]): string {
+  const done = (tools ?? []).filter((t) => t.done);
+  if (!done.length) return '';
+  const calls = done.map((t) => {
+    const args = Object.entries(t.args ?? {})
+      .filter(([, v]) => v !== null && v !== undefined && v !== '')
+      .map(([k, v]) => {
+        const text = typeof v === 'string' ? v : JSON.stringify(v);
+        return `${k}=${text.length > MAX_ARG ? `${text.slice(0, MAX_ARG)}…` : text}`;
+      });
+    return `${t.name}(${args.join(', ')})${t.error ? ' failed' : ''}`;
+  });
+  return `\n\n[tools used: ${calls.join('; ')}]`;
+}
