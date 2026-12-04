@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Code2, LayoutGrid, LogIn, LogOut, Settings, Ticket, User } from 'lucide-react';
+import { Bell, Code2, FileCode2, LayoutGrid, LogIn, LogOut, Menu, Settings, Ticket, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ThemeToggle } from './ThemeToggle';
 import { RedeemDialog } from '@/components/auth/RedeemDialog';
+import { MyModulesDialog } from '@/features/modules/MyModulesDialog';
 import { analytics } from '@/services/analytics';
 import { useAuth, type Plan } from '@/stores/useAuthStore';
 import { useUiStore } from '@/stores/useUiStore';
@@ -91,6 +92,7 @@ function NotifyButton() {
 export function TopBar() {
   const { user, logout, isAuthenticated } = useAuth();
   const [redeemOpen, setRedeemOpen] = useState(false);
+  const [modulesOpen, setModulesOpen] = useState(false);
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
@@ -183,9 +185,25 @@ export function TopBar() {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+
+        {/* Work menu (the avatar is for the account): the user's own things in the web tools. */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="ml-1" aria-label="Menu">
+              <Menu />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuItem onSelect={() => setModulesOpen(true)}>
+              <FileCode2 className="mr-2 h-4 w-4" />
+              My modules
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </nav>
 
       <RedeemDialog open={redeemOpen} onOpenChange={setRedeemOpen} />
+      <MyModulesDialog open={modulesOpen} onOpenChange={setModulesOpen} />
     </header>
   );
 }

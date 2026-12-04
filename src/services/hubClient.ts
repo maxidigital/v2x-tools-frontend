@@ -160,3 +160,67 @@ export async function joinWaitlist(email: string): Promise<void> {
   });
   if (!res.ok) throw new HubError(parseError(await res.text(), res.status, 'Could not save your email'), res.status);
 }
+
+// ── My modules: the user's own ASN.1 modules (upload in parts, list, delete) ──────────────────────────────
+
+/** A stored module as GET /api/modules lists it. */
+export interface StoredModule {
+  id: number;
+  moduleId: string;
+  oid: string;
+  elementCount: number;
+  uploadedAt: string;
+  scope: 'public' | 'private';
+}
+
+/** The pending upload (staging folder): what arrived, what is still missing, errors; `saved` once stored. */
+export interface UploadStatus {
+  staged: string[];
+  missing: { module: string; oid: string; importedBy: string[] }[];
+  errors: string[];
+  saved: { moduleName: string; oid: string; status: string; error?: string }[];
+  complete: boolean;
+}
+
+/** GET /api/modules — only the user's own (private) modules, newest first. */
+export async function myModules(): Promise<StoredModule[]> {
+  const res = await fetch(`${BASE}/api/modules?sort=uploaded`, { headers: authHeaders() });
+  const text = await res.text();
+  if (!res.ok) throw new HubError(parseError(text, res.status, 'Could not load your modules'), res.status);
+  return (JSON.parse(text) as StoredModule[]).filter((m) => m.scope === 'private').reverse();
+}
+
+/** GET /api/modules/upload — the pending upload. */
+export async function uploadStatus(): Promise<UploadStatus> {
+  const res = await fetch(`${BASE}/api/modules/upload`, { headers: authHeaders() });
+  const text = await res.text();
+  if (!res.ok) throw new HubError(parseError(text, res.status, 'Could not load the pending upload'), res.status);
+  return JSON.parse(text) as UploadStatus;
+}
+
+/** POST /api/modules/upload — stages one file; stores everything once nothing is missing. */
+export async function uploadModule(content: string): Promise<UploadStatus> {
+  const res = await fetch(`${BASE}/api/modules/upload`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain', ...authHeaders() },
+    body: content,
+  });
+  const text = await res.text();
+  if (!res.ok) throw new HubError(parseError(text, res.status, 'Upload failed'), res.status);
+  return JSON.parse(text) as UploadStatus;
+}
+
+/** DELETE /api/modules/upload — drops one staged module, or the whole pending upload. */
+export async function discardStaged(module?: string): Promise<UploadStatus> {
+  const q = module ? `?module=${encodeURIComponent(module)}` : '';
+  const res = await fetch(`${BASE}/api/modules/upload${q}`, { method: 'DELETE', headers: authHeaders() });
+  const text = await res.text();
+  if (!res.ok) throw new HubError(parseError(text, res.status, 'Could not discard'), res.status);
+  return JSON.parse(text) as UploadStatus;
+}
+
+/** DELETE /api/modules/{id} — deletes one of the user's own stored modules. */
+export async function deleteMyModule(id: number): Promise<void> {
+  const res = await fetch(`${BASE}/api/modules/${id}`, { method: 'DELETE', headers: authHeaders() });
+  if (!res.ok) throw new HubError(parseError(await res.text(), res.status, 'Could not delete the module'), res.status);
+}
