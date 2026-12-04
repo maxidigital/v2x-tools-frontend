@@ -113,4 +113,8 @@
   background-size: 56px 56px;
   -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
   mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+  /* drifts slowly to the south-east: one 56px cell per cycle, so the loop has no seam; the mask stays put */
+  animation: chat-grid-drift 8s linear infinite;
 }
+@keyframes chat-grid-drift { to { background-position: 56px 56px; } }
+@media (prefers-reduced-motion: reduce) { .chat-grid::before { animation: none; } }
